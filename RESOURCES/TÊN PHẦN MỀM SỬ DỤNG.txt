@@ -1,0 +1,6 @@
+OpenFOAM v14 (The OpenFOAM Foundation)
+ParaView 5.9.1
+WSL2 Ubuntu 24.04 LTS
+Python 3.14.4 (scikit-learn 1.9.1, pymoo 0.6.2, Streamlit 1.67.0, pandas 3.1.1, numpy 2.3.5, matplotlib 3.10.7)
+Python 3.11.9 (XGBoost, công cụ xử lý dữ liệu trên Windows)
+Microsoft Word & PowerPoint

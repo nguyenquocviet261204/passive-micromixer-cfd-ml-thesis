@@ -1,0 +1,36 @@
+{
+  "source_files": [
+    {
+      "path": "/mnt/d/MICROMIXER_PROJECT/DOE_FINAL_DATASET.csv",
+      "sha256": "c36a812e6946fc8f05ec72762d72fb0be95971b41c976a0ad3dd17a7d090897e",
+      "rows": 32
+    },
+    {
+      "path": "/mnt/d/MICROMIXER_PROJECT/LHS_RESULTS_BATCH.csv",
+      "sha256": "4b191df2144995cb631d9f328b1e7c231e552f322c658b9f782a724e40935bec",
+      "rows": 50
+    },
+    {
+      "path": "/mnt/d/MICROMIXER_PROJECT/LHS_RESULTS_BATCH_03.csv",
+      "sha256": "109a7c2d7812d2fb2ed2654f53c5848a0a1ea83353ae2c016eb81baef8865e47",
+      "rows": 50
+    }
+  ],
+  "master_rows": 132,
+  "barrier_rows": 1,
+  "n_samples": 131,
+  "features": [
+    "shape",
+    "N_baffles",
+    "h_mm",
+    "t_mm",
+    "S_mm"
+  ],
+  "targets": [
+    "MI_percent",
+    "DeltaP_Pa"
+  ],
+  "sklearn_version": "1.9.1",
+  "scientific_QA": "HOLD",
+  "status": "exploratory_full_data_fit_not_independent_validation"
+}

@@ -1,0 +1,42 @@
+CHẠY TRÌNH BÀY NHANH - FILE 4, 5, 6
+
+Mở Ubuntu:
+cd "/mnt/c/Users/Mr. Viet/Desktop/CODE"
+
+FILE 4: CFD & KIỂM TOÁN
+04_CHAY_CFD_1_CA_VA_KIEM_TOAN.py
+Chỉ mở code để giải thích, không chạy thử CFD.
+Có --execute mới chạy thật, có thể mất nhiều giờ và cần 30 GiB trống.
+Code tạo một ca mới theo cấu hình File 3 đã Mesh OK.
+Không lấy nhãn cũ giả làm kết quả mới, không tự sửa dữ liệu học máy.
+TAI_NGUYEN_CFD chứa template, thư viện và binary của dự án trên máy này.
+
+FILE 5: HUẤN LUYỆN EXTRA TREES - DEMO NHANH
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 05_HOC_MAY.py
+
+Mặc định fit thật 20 cây, bỏ đánh giá chéo để chạy nhanh.
+Dùng 131 mẫu có nhãn từ bản sao dữ liệu CFD gốc trong DU_LIEU_GOC.
+Không học từ CSV chỉ có hình học của File 1/2.
+Lưu model và metadata vào KET QUA/05_HOC_MAY_DEMO_... .
+Đây là model demo nhẹ, không phải model 200 cây cuối của đồ án.
+
+FILE 6: NSGA-II - DEMO NHANH
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 06_NSGA_II.py
+
+Mặc định chạy thật 4 dạng vách, quần thể 10, 5 thế hệ, seed 42.
+Dùng model File 5 hoàn tất mới nhất. Chạy File 5 trước.
+Màn hình hiện tiến độ thật. Không thêm thời gian chờ hoặc log giả.
+Lưu CSV Pareto vào KET QUA/06_NSGA_II_DEMO_... .
+Mặc định không vẽ biểu đồ để chạy nhanh. Muốn vẽ thì thêm --bieu-do.
+Kết quả chỉ minh họa thuật toán, không dùng thay kết quả tối ưu đầy đủ.
+Không chạy CFD. Các nghiệm là dự đoán, cần CFD đối chứng.
+
+Hai chế độ demo ưu tiên chạy nhanh. Thời gian thực tế phụ thuộc máy
+và lúc nạp thư viện, không cố kéo dài cho đủ 5–10 giây.
+
+Nếu sau này muốn ngân sách đầy đủ thì thêm --day-du vào File 5/6.
+Dữ liệu nghiên cứu vẫn Scientific QA HOLD, không có kiểm định độc lập.
+
+Mỗi lần chạy lưu kết quả mới, không ghi đè dữ liệu/model gốc.
+Có thể xóa kết quả rồi chạy lại 1 -> 2 -> 3, và 5 -> 6.
+Giữ nguyên các file .py, DU_LIEU_GOC và TAI_NGUYEN_CFD.

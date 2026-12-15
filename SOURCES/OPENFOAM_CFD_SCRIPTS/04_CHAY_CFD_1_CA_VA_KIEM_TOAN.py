@@ -1,0 +1,206 @@
+"""File 4: CFD mot ca va kiem toan truong nghiem. Khong tu chay khi mo file.
+
+Can --execute moi chay that. Khong dung ket qua cu gia lam lan chay moi.
+Quy trinh run_case giu tu nbaffle_fast_campaign.py cua du an.
+"""
+import argparse
+from datetime import datetime, timezone, timedelta
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parent
+LIB = ROOT/'TAI_NGUYEN_CFD'
+HIST = LIB/'templates'
+NCORES = 4
+
+
+def run_case(row):
+    """Tao luoi -> dong chay -> scalar dong bang U/p -> 5 checkpoint -> kiem toan."""
+    started = time.monotonic()
+    name = row['case_id']
+    if min(shutil.disk_usage(BASE).free,shutil.disk_usage(ARCHIVE).free) < 30*1024**3:
+        raise RuntimeError('Can 30 GiB trong tren WSL va o ket qua')
+    if not re.fullmatch(r'[A-Za-z0-9_-]+',name):
+        raise ValueError('Case ID khong hop le')
+    run = BASE/name
+    run.mkdir()
+    (run/'CASES').mkdir()
+    shape,n = row['shape'],int(row['N_baffles'])
+    re_,h,t,s = (float(row[k]) for k in ('Re','h_mm','t_mm','S_mm'))
+    dictionary,meta,_ = generate(shape,n,re_,h,t,s,1.,1.)
+    data = dict(case_id=name,shape=shape,n=n,layout='STAGGERED',Re=re_,h_mm=h,t_mm=t,S_mm=s)
+    flow,actual = legacy.write_case(run,data)
+    if actual != meta or (flow/'system/blockMeshDict').read_text() != dictionary:
+        raise RuntimeError('Bo sinh luoi khong khop')
+    for filename in ('fvSchemes','fvSolution','scalarTransport'):
+        shutil.copy2(HIST/filename,flow/'system'/filename)
+    (flow/'system/decomposeParDict').write_text(legacy.header('decomposeParDict')+
+        f'numberOfSubdomains {NCORES}; method scotch;\n')
+    (flow/'system/controlDict').write_text('''FoamFile { format ascii; class dictionary; object controlDict; }
+application foamRun; solver incompressibleFluid; startFrom startTime; startTime 0;
+stopAt endTime; endTime 1000; deltaT 1; writeControl timeStep; writeInterval 25;
+purgeWrite 0; writeFormat ascii; writePrecision 14; writeCompression off; runTimeModifiable false;
+''')
+    print('[1/4] TAO LUOI VA KIEM TRA',flush=True)
+    command(flow,['blockMesh'],run/'blockMesh.log',900)
+    command(flow,['checkMesh'],run/'checkMesh.log',900)
+    text = (run/'checkMesh.log').read_text(errors='replace')
+    cells = re.search(r'(?m)^\s*cells:\s*(\d+)',text)
+    if 'Mesh OK.' not in text or not cells or int(cells[1]) != meta['cells']:
+        raise RuntimeError('Kiem tra luoi that bai')
+    print('[2/4] GIAI DONG CHAY (co the mat nhieu thoi gian)',flush=True)
+    command(flow,['decomposePar'],run/'decompose_flow.log',900)
+    command(flow,['mpirun','--oversubscribe','-np',NCORES,'foamRun','-parallel',
+                  '-solver','incompressibleFluid'],run/'flow.log',7200)
+    flow_log = (run/'flow.log').read_text(errors='replace')
+    if not re.search(r'SIMPLE solution converged in\s+\d+\s+iterations',flow_log):
+        raise RuntimeError('Dong chay chua hoi tu')
+    command(flow,['reconstructPar','-latestTime'],run/'reconstruct_flow.log',1800)
+    times = sorted((path for path in flow.iterdir() if path.is_dir()
+        and re.fullmatch(r'\d+(?:\.\d+)?',path.name) and float(path.name)>0),key=lambda path:float(path.name))
+    if not times:
+        raise RuntimeError('Thieu truong dong chay da reconstruct')
+    ft = times[-1].name
+    scalar = run/'scalar_case'
+    scalar.mkdir()
+    for part in ('0','constant','system'):
+        shutil.copytree(flow/part,scalar/part)
+    for field in ('U','p','phi'):
+        shutil.copy2(flow/ft/field,scalar/'0'/field)
+    frozen = {str(scalar/'0'/key):sha(scalar/'0'/key) for key in ('U','p','phi')}
+    (scalar/'system/controlDict').write_text('''FoamFile { format ascii; class dictionary; object controlDict; }
+application foamRun; solver functions; subSolver incompressibleFluid; subSolverTime 0;
+startFrom startTime; startTime 0; stopAt endTime; endTime 1000; deltaT 1;
+writeControl timeStep; writeInterval 1; purgeWrite 5; writeFormat ascii; writePrecision 12;
+writeCompression off; timeFormat general; timePrecision 6; runTimeModifiable false;
+functions
+{
+    #includeFunc scalarTransport
+}
+''')
+    print('[3/4] GIAI VAN CHUYEN CHAT DAN, GIU DONG BANG U/p/phi',flush=True)
+    command(scalar,['decomposePar'],run/'decompose_scalar.log',900)
+    command(scalar,['mpirun','--oversubscribe','-np',NCORES,'foamRun','-parallel',
+                    '-solver','functions'],run/'scalar.log',21600)
+    text = (run/'scalar.log').read_text(errors='replace')
+    if not re.search(r'(?m)^Time\s*=\s*1000s?\s*$',text) or not re.search(r'(?m)^End\s*$',text):
+        raise RuntimeError('Scalar chua chay du 1000 buoc')
+    if re.search(r'Solving for (?:Ux|Uy|Uz|U|p)\b|FOAM FATAL|\bnan\b|\binf\b',text,re.I):
+        raise RuntimeError('Scalar loi hoac dong chay da bi thay doi')
+    if any(sha(Path(key)) != value for key,value in frozen.items()):
+        raise RuntimeError('Du lieu dong chay dong bang bi thay doi')
+    print('[4/4] KIEM TOAN 5 CHECKPOINT CUOI VA TRICH MI/DeltaP',flush=True)
+    retained = run/'retained_5_snapshots'
+    retained.mkdir()
+    snapshots,audits = [],[]
+    for step in range(996,1001):
+        for rank in range(NCORES):
+            if not (scalar/f'processor{rank}'/str(step)/'C').is_file():
+                raise RuntimeError(f'Thieu checkpoint {step}, rank {rank}')
+        command(scalar,['reconstructPar','-time',str(step),'-fields','(C)'],run/f'reconstruct_{step}.log',1800)
+        folder = scalar/str(step)
+        for field in ('phi','p','U'):
+            shutil.copy2(scalar/'0'/field,folder/field)
+        pins = {str(folder/key):sha(folder/key) for key in ('C','phi','p')}
+        checkpoint = retained/f'C_step_{step:04d}'
+        shutil.copy2(folder/'C',checkpoint)
+        audit = audited_scalar(scalar,str(step),retained/f'pocAudit_{step:04d}.log')
+        if any(sha(Path(key)) != value for key,value in pins.items()) or sha(checkpoint) != pins[str(folder/'C')]:
+            raise RuntimeError('Truong nghiem thay doi trong kiem toan')
+        save_new(retained/f'audit_{step:04d}.json',dict(audit=audit,provenance_sha256=pins,
+                                                       checkpoint_sha256=sha(checkpoint)))
+        snapshots.append(checkpoint)
+        audits.append(audit)
+    ap = retained/'FINAL_NATIVE_MEASUREMENTS.json'
+    save_new(ap,audits[-1])
+    gates = gates_from_stored_audit(ap,scalar/'1000/C',snapshots)
+    spec = importlib.util.spec_from_file_location('reader',LIB/'postprocessing_audit_poc_20261110/poc.py')
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    values = [reader.scalar_values(path.read_text(),int(audits[-1]['cells'])) for path in snapshots]
+    delta = max(reader.delta(a,b)['delta_C_Linf'] for a,b in zip(values,values[1:]))
+    measured = extract_mi_and_deltap(scalar,'1000')
+    result = dict(case_id=name,design=row,MI_percent=measured['MI_percent'],
+        DeltaP_Pa=measured['DeltaP_Pa'],conservation=audits[-1]['physical_balance_relative'],
+        stationarity_max_Linf=delta,Cmin=audits[-1]['Cmin_all'],Cmax=audits[-1]['Cmax_all'],
+        scalar_residual_L1_over_tracer_in=audits[-1]['Ax_minus_b_L1_over_tracer_in'],
+        gates=gates,cells=int(cells[1]),flow_time=ft,scientific_QA='HOLD',
+        native_geometry='NOT_VALID_FOR_N_GT_2',checkpoint_interrupt_recovery='NOT_VALIDATED',
+        purgeWrite=5,elapsed_seconds_before_archive=time.monotonic()-started)
+    save_new(run/'RESULT.json',result)
+    return result,scalar
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--execute',action='store_true',help='Thuc su chay CFD, co the mat nhieu gio')
+    parser.add_argument('--cores',type=int,default=4)
+    parser.add_argument('--mesh-run',type=Path,help='Thu muc 03_LUOI_... da Mesh OK, mac dinh moi nhat')
+    args = parser.parse_args()
+    if not args.execute:
+        print('CHUA CHAY CFD. Mo run_case() de trinh bay quy trinh.')
+        print('Chi chay that khi them --execute. Ket qua moi vao KET QUA, khong sua du lieu goc.')
+        return
+    global BASE,ARCHIVE,NCORES,generate,legacy,command,audited_scalar,save_new
+    global sha,extract_mi_and_deltap,gates_from_stored_audit
+    if not Path('/opt/openfoam14/etc/bashrc').is_file():
+        raise RuntimeError('Can Ubuntu va OpenFOAM 14')
+    if args.cores < 2 or args.cores > len(os.sched_getaffinity(0)):
+        raise ValueError('So loi phai tu 2 den so CPU logic hien co')
+    sys.path.insert(0,str(LIB))
+    sys.dont_write_bytecode = True
+    import nbaffle_doe_orchestrator as orchestration
+    from nbaffle_doe_orchestrator import command,audited_scalar,save_new
+    from nbaffle_mesh_generator import generate,legacy
+    from validation_orchestrator import extract_mi_and_deltap,sha
+    from validation_qa_preflight import gates_from_stored_audit
+    import run_lhs50_batch_2 as geometry_audit
+    orchestration.NATIVE = LIB/'native_bin/pocAudit'
+    geometry_audit.batch.AUDIT = LIB/'native_bin/pocGeometryAuditV3'
+    for executable in (orchestration.NATIVE,geometry_audit.batch.AUDIT):
+        if not os.access(executable,os.X_OK):
+            raise RuntimeError('Thieu binary kiem toan: '+str(executable))
+    parent = ROOT/'KET QUA'
+    if parent.is_symlink():
+        raise ValueError('KET QUA phai la thu muc that')
+    candidates = [args.mesh_run] if args.mesh_run else list(parent.glob('03_LUOI_*'))
+    passed = [path for path in candidates if (path/'KET_QUA_LUOI.json').is_file()
+              and json.loads((path/'KET_QUA_LUOI.json').read_text()).get('mesh_ok') is True]
+    if not passed:
+        raise ValueError('Chay File 3 de co mot ca Mesh OK truoc')
+    mesh_run = max(passed,key=lambda path:(path.stat().st_mtime_ns,str(path)))
+    design = json.loads((mesh_run/'DAU_VAO.json').read_text())['design']
+    row = dict(case_id=design['case_id'],shape=design['shape'],N_baffles=str(design['n']),
+               Re=str(design['Re']),h_mm=str(design['h_mm']),t_mm=str(design['t_mm']),
+               S_mm=str(design['S_mm']),inlet_margin_mm='1.0',outlet_margin_mm='1.0')
+    stamp = datetime.now(timezone(timedelta(hours=7))).strftime('%Y%m%d_%H%M%S')
+    ARCHIVE = parent/f'04_CFD_{stamp}_{uuid.uuid4().hex[:6]}'
+    ARCHIVE.mkdir(parents=True,exist_ok=False)
+    if min(shutil.disk_usage('/tmp').free,shutil.disk_usage(ARCHIVE).free) < 30*1024**3:
+        raise RuntimeError('Can 30 GiB trong. Chua khoi dong CFD.')
+    BASE = Path(tempfile.mkdtemp(prefix='micromixer_cfd_',dir='/tmp'))
+    NCORES = args.cores
+    save_new(ARCHIVE/'DAU_VAO.json',dict(design=row,source_mesh_run=str(mesh_run),
+        native_working_directory=str(BASE),note='Tao luoi moi cung cau hinh de chay CFD moi. Khong dung lai nhan cu.'))
+    print('KET QUA:',ARCHIVE,'\nLOG DANG CHAY TAI:',BASE,flush=True)
+    try:
+        result,scalar = run_case(row)
+        result['geometry_ok'] = geometry_audit.audit_geometry(scalar,row,scalar.parent/'geometry_v3.log')
+        (scalar/(row['case_id']+'.foam')).touch(exist_ok=False)
+        save_new(ARCHIVE/'TOM_TAT_CFD_VA_KIEM_TOAN.json',result)
+    finally:
+        # Khong goi archive()/cleanup()/controller xoa case cua du an cu.
+        shutil.copytree(BASE,ARCHIVE/'CASE_VA_LOG')
+    print('DA LUU KET QUA MOI. Scientific QA HOLD. Khong tu nap vao du lieu File 5.',flush=True)
+
+
+if __name__ == '__main__':
+    main()

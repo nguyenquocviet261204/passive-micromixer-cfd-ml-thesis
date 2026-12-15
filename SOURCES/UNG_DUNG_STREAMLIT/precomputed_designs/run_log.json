@@ -1,0 +1,74 @@
+[
+  {
+    "shape": "TRAP",
+    "seed": 42,
+    "evaluations": 5000,
+    "returned_solutions": 49
+  },
+  {
+    "shape": "TRAP",
+    "seed": 100,
+    "evaluations": 5000,
+    "returned_solutions": 49
+  },
+  {
+    "shape": "TRAP",
+    "seed": 2026,
+    "evaluations": 5000,
+    "returned_solutions": 49
+  },
+  {
+    "shape": "TRI",
+    "seed": 42,
+    "evaluations": 5000,
+    "returned_solutions": 50
+  },
+  {
+    "shape": "TRI",
+    "seed": 100,
+    "evaluations": 5000,
+    "returned_solutions": 49
+  },
+  {
+    "shape": "TRI",
+    "seed": 2026,
+    "evaluations": 5000,
+    "returned_solutions": 50
+  },
+  {
+    "shape": "RECT",
+    "seed": 42,
+    "evaluations": 5000,
+    "returned_solutions": 49
+  },
+  {
+    "shape": "RECT",
+    "seed": 100,
+    "evaluations": 5000,
+    "returned_solutions": 50
+  },
+  {
+    "shape": "RECT",
+    "seed": 2026,
+    "evaluations": 5000,
+    "returned_solutions": 50
+  },
+  {
+    "shape": "ROUND",
+    "seed": 42,
+    "evaluations": 5000,
+    "returned_solutions": 50
+  },
+  {
+    "shape": "ROUND",
+    "seed": 100,
+    "evaluations": 5000,
+    "returned_solutions": 47
+  },
+  {
+    "shape": "ROUND",
+    "seed": 2026,
+    "evaluations": 5000,
+    "returned_solutions": 49
+  }
+]

@@ -1,0 +1,10 @@
+#includeEtc     "caseDicts/functions/solvers/scalarTransport.cfg"
+
+field           C;
+schemesField    C;
+solverField     C;
+
+diffusivity     constant;
+D               1e-09;
+
+writeControl    writeTime;

@@ -1,0 +1,19 @@
+
+
+MỞ UBUNTU, nhập:
+cd "/mnt/c/Users/Mr. Viet/Desktop/CODE"
+
+Chạy 32 ca DoE:
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 01_TAO_DOE_32.py
+
+Chạy 100 ca LHS:
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 02_TAO_LHS_100.py
+
+FILE 3 - TẠO VÀ KIỂM TRA LƯỚI MỘT CA
+python3 -B 03_TAO_VA_KIEM_TRA_LUOI.py
+
+FILE 5: HUẤN LUYỆN EXTRA TREES - DEMO NHANH
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 05_HOC_MAY.py
+
+FILE 6: NSGA-II - DEMO NHANH
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 06_NSGA_II.py

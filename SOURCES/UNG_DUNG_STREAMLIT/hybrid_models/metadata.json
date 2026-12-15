@@ -1,0 +1,22 @@
+{
+  "source": "/mnt/d/MICROMIXER_PROJECT/MICROMIXER_132_MASTER.csv",
+  "source_sha256": "5593ab4462513baf26e82bd45c59e172a7a9247a308f3e2b4d692836af1aacde",
+  "n_samples": 131,
+  "excluded_case_ids": [
+    "LHS03_036"
+  ],
+  "features": [
+    "shape",
+    "N_baffles",
+    "h_mm",
+    "t_mm",
+    "S_mm"
+  ],
+  "targets": [
+    "MI_percent",
+    "DeltaP_Pa"
+  ],
+  "sklearn": "1.9.1",
+  "gpr_optimized_kernel": "14.6**2 * Matern(length_scale=10.8, nu=2.5) + WhiteKernel(noise_level=0.0167)",
+  "note": "Exploratory, no independent holdout. GPR preprocessing differs from earlier CV benchmark."
+}

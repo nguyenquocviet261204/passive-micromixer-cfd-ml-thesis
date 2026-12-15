@@ -1,0 +1,78 @@
+FILE 3 - TẠO VÀ KIỂM TRA LƯỚI MỘT CA
+
+MỞ UBUNTU và chạy:
+cd "/mnt/c/Users/Mr. Viet/Desktop/CODE"
+python3 -B 03_TAO_VA_KIEM_TRA_LUOI.py
+
+Lệnh này chạy thật blockMesh rồi checkMesh, không chạy CFD.
+Python chỉ dùng thư viện chuẩn. Không cần cài thêm thư viện học máy.
+Cần OpenFOAM 14 đã có tại /opt/openfoam14 trên Ubuntu của máy này.
+Code tự nạp môi trường OpenFOAM trước khi gọi hai lệnh.
+
+Mặc định tự tìm CSV 32 DoE và CSV 100 LHS mới nhất trong KET QUA.
+Chọn đều ngẫu nhiên 1 dòng trong tổng 132 dòng, không lọc bỏ ca khó.
+Mỗi lần chạy có thể chọn ca khác. Cũng có thể bốc lại cùng ca.
+Màn hình hiện case_id, dạng vách, N, h, t, S, Re và file/dòng CSV gốc.
+Log blockMesh/checkMesh được in trực tiếp khi tiến trình thật chạy.
+Nếu tiến trình im lặng hơn 10 giây, hiện PID và thời gian đã chạy thực tế.
+Không có phần trăm hoặc log giả. Log nguyên gốc vẫn lưu riêng trong file.
+Nếu ca lỗi, báo lỗi và giữ bằng chứng, không tự bốc lại ca khác.
+DAU_VAO.json ghi thông số, dòng gốc và checksum của hai CSV nguồn.
+
+Kênh cố định:
+Kênh L = 50 mm, W = 1 mm, H = 0.5 mm.
+Tâm vách đầu ở x = 15.5 mm.
+
+ĐỔI THÔNG SỐ TRỰC TIẾP:
+python3 -B 03_TAO_VA_KIEM_TRA_LUOI.py --shape RECT --n 4 --h 0.30 --t 0.50 --s 3.0
+
+Các dạng vách:
+RECT  Chữ nhật
+TRI   Tam giác
+TRAP  Hình thang
+ROUND Biên dạng smoothstep bo cong của bộ sinh lưới CFD gốc
+
+CHỌN MỘT CA TỪ CSV DO FILE 1/2 XUẤT:
+python3 -B 03_TAO_VA_KIEM_TRA_LUOI.py --csv "/duong/dan/DOE_32_DAU_VAO.csv" --case-id DOE_TRI_N3_01
+
+Thay đường dẫn ví dụ bằng đường dẫn CSV thực tế trong KET QUA.
+Đặt đường dẫn trong dấu ngoặc kép vì có khoảng trắng.
+Code chỉ tạo lưới đúng ca đã chọn, không chạy hàng loạt 32/100 ca.
+Không nhập kèm --shape, --n, --h, --t, --s, --re khi dùng CSV.
+Nếu chỉ truyền --csv mà không có --case-id thì chọn ngẫu nhiên trong CSV đó.
+
+MUỐN BỐC LẶP LẠI CÙNG CA, KHI HAI CSV CHƯA THAY ĐỔI:
+python3 -B 03_TAO_VA_KIEM_TRA_LUOI.py --seed 42
+
+CHỈ MUỐN XUẤT DICTIONARY, CHƯA TẠO LƯỚI:
+python3 -B 03_TAO_VA_KIEM_TRA_LUOI.py --chi-tao-dau-vao
+
+KẾT QUẢ:
+CODE\KET QUA\03_LUOI_<thời điểm>_<mã riêng>\
+  DAU_VAO.json          Thông số, nguồn CSV và đường dẫn chạy tạm.
+  KET_QUA_LUOI.json     Số ô dự kiến/thực tế và trạng thái Mesh OK.
+  CASE_VA_LOG\
+    blockMesh.log       Log tạo lưới.
+    checkMesh.log       Log kiểm tra lưới.
+    CASES\<tên ca>\
+      system\blockMeshDict
+      constant\polyMesh\   Lưới thực tế.
+      <tên ca>.foam         Mở case bằng ParaView.
+
+Khi dùng --chi-tao-dau-vao, case ở DAU_VAO thay vì CASE_VA_LOG.
+
+OpenFOAM chạy tại thư mục mới /tmp/micromixer_mesh_* để tránh đường dẫn
+có khoảng trắng. Khi xong hoặc báo lỗi Python, case/log được sao chép về
+KET QUA. Thư mục tạm được giữ lại. Không sửa hoặc xóa ca mô phỏng gốc.
+Nếu tắt máy/kill tiến trình đột ngột, xem đường dẫn tạm trong DAU_VAO.json.
+Cần ít nhất 2 GiB trống ở WSL và ổ chứa KET QUA.
+
+CÁC ĐOẠN ĐỂ BÔI ĐEN GIẢI THÍCH TRƯỚC THẦY:
+1. walls(), depth(): vị trí và biên dạng các vách.
+2. build(): tạo đỉnh, khối hex, số ô và các patch biên.
+3. write_case(): ghi blockMeshDict và cấu trúc case.
+4. run_openfoam() và main(): gọi blockMesh/checkMesh, đọc số ô và Mesh OK.
+
+Mesh OK chỉ là kết quả kiểm tra của checkMesh với lưới này.
+Không đồng nghĩa đã kiểm chứng vật lý hoặc đã làm nghiên cứu độc lập lưới.
+Code không gọi foamRun, simpleFoam hoặc solver CFD nào.

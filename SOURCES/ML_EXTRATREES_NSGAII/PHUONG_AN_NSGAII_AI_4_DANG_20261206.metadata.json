@@ -1,0 +1,118 @@
+{
+  "algorithm": "NSGA-II",
+  "population": 50,
+  "generations": 100,
+  "seeds": [
+    42,
+    100,
+    2026
+  ],
+  "shapes": [
+    "TRAP",
+    "TRI",
+    "RECT",
+    "ROUND"
+  ],
+  "bounds": {
+    "N_baffles": [
+      2,
+      8
+    ],
+    "h_mm": [
+      0.2,
+      0.45
+    ],
+    "t_mm": [
+      0.3,
+      1.5
+    ],
+    "S_mm": [
+      1.1,
+      5.4
+    ]
+  },
+  "constraints": [
+    "t - S + 1e-8 <= 0",
+    "15.5 + (N-1)*S + t/2 <= 50 mm"
+  ],
+  "integer_handling": "N rounded to nearest integer",
+  "Re": 3.34,
+  "model_path": "/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/extra_trees_132_final.pkl",
+  "model_sha256": "d2444bddb8b8726d8c297b99c6c0a91820ced4608c12af285d70af967b39d056",
+  "deployed_model_comparison": "matched",
+  "model_training_metadata": {
+    "source_files": [
+      {
+        "path": "/mnt/d/MICROMIXER_PROJECT/DOE_FINAL_DATASET.csv",
+        "sha256": "c36a812e6946fc8f05ec72762d72fb0be95971b41c976a0ad3dd17a7d090897e",
+        "rows": 32
+      },
+      {
+        "path": "/mnt/d/MICROMIXER_PROJECT/LHS_RESULTS_BATCH.csv",
+        "sha256": "4b191df2144995cb631d9f328b1e7c231e552f322c658b9f782a724e40935bec",
+        "rows": 50
+      },
+      {
+        "path": "/mnt/d/MICROMIXER_PROJECT/LHS_RESULTS_BATCH_03.csv",
+        "sha256": "109a7c2d7812d2fb2ed2654f53c5848a0a1ea83353ae2c016eb81baef8865e47",
+        "rows": 50
+      }
+    ],
+    "master_rows": 132,
+    "barrier_rows": 1,
+    "n_samples": 131,
+    "features": [
+      "shape",
+      "N_baffles",
+      "h_mm",
+      "t_mm",
+      "S_mm"
+    ],
+    "targets": [
+      "MI_percent",
+      "DeltaP_Pa"
+    ],
+    "sklearn_version": "1.9.1",
+    "scientific_QA": "HOLD",
+    "status": "exploratory_full_data_fit_not_independent_validation"
+  },
+  "versions": {
+    "python": "3.14.4",
+    "sklearn": "1.9.1",
+    "pymoo": "0.6.2",
+    "pandas": "3.1.1",
+    "numpy": "2.3.5"
+  },
+  "scope": "nondominated among final feasible solutions returned by each run; not global optimum",
+  "lines": "visual connections only; no interpolation or CFD",
+  "scientific_QA": "HOLD",
+  "runner_sha256": "e3a379c396498c0bfeb68147b666e17c6164843b3c43563a88719feda79ef2e7",
+  "export_counts": {
+    "Tat_ca_phuong_an": 591,
+    "Pareto_tung_dang": 480,
+    "Pareto_chung": 131
+  },
+  "counts_by_shape": {
+    "Tat_ca_phuong_an": {
+      "TRI": 149,
+      "RECT": 149,
+      "TRAP": 147,
+      "ROUND": 146
+    },
+    "Pareto_tung_dang": {
+      "TRAP": 127,
+      "RECT": 125,
+      "TRI": 117,
+      "ROUND": 111
+    },
+    "Pareto_chung": {
+      "TRAP": 127,
+      "TRI": 2,
+      "ROUND": 2
+    }
+  },
+  "direct_model_prediction_check": "passed_rtol_1e-12_atol_1e-12",
+  "csv_sha256": "bd1cc1716bb35f08bd797cb3cc907c5e7585b1c99a21740a9edecdbc9316a2bf",
+  "xlsx_sha256": "fd49494c0df5119a86660da26aa9011c5c7ea71fdbae000e56a7e2e27bb88d5d",
+  "saved_workbook_check": "all 10818 data cells checked against prepared data; counts, numeric sums, full precision, tables and freeze panes passed"
+}

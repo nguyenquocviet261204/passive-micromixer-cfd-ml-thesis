@@ -1,0 +1,49 @@
+CA CFD KIỂM CHỨNG RIÊNG
+
+Hình thang, 3 vách so le.
+h = 0.2 mm, t = 0.3 mm, S = 2.0049 mm, Re = 3.34.
+Kênh L = 50 mm, W = 1 mm, H = 0.5 mm.
+Tâm vách đầu x = 15.5 mm. Chất lỏng tham chiếu gần nước.
+Biên dạng hình thang theo bộ sinh CFD gốc, bề rộng đỉnh bằng 1/4 chân.
+Hệ số khuếch tán D = 1e-9 m²/s.
+
+Code:
+07_KIEM_CHUNG_CFD_TRAP_N3_S20049.py
+
+Mở Ubuntu và chạy:
+cd "/mnt/c/Users/Mr. Viet/Desktop/CODE"
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 07_KIEM_CHUNG_CFD_TRAP_N3_S20049.py --execute --cores 4
+
+Nếu không có --execute thì chỉ in cấu hình, chưa chạy CFD.
+Ca này luôn dùng đúng thông số trên, KHÔNG bốc ngẫu nhiên từ CSV.
+Mỗi lần --execute tạo một lần chạy mới, không tiếp tục/ghi đè ca trước.
+Không chạy lại lệnh khi lần chạy trước vẫn còn đang tính.
+
+Code sẽ tạo lưới và checkMesh, giải dòng chảy, giữ U/p/phi cố định,
+giải scalarTransport 1000 bước và kiểm toán 5 checkpoint cuối 996..1000.
+MI/DeltaP được đọc từ trường nghiệm mới, không lấy từ model hoặc CSV cũ.
+Đây không phải bản demo 5–10 giây. CFD có thể mất nhiều thời gian.
+
+LOG/TÀI NGUYÊN:
+Chạy trên 4 lõi, OpenFOAM 14 trong Ubuntu.
+Cần ít nhất 30 GiB trống ở ổ Ubuntu và ổ chứa kết quả.
+Thư mục làm việc: /home/mr_viet/MICROMIXER_RUNS/TRAP_N3_S20049_<mã>/
+Không dùng /tmp vì trên máy này /tmp là ổ RAM.
+Hiện tiến trình, thời gian và Time thực tế từ log, không tạo log giả.
+Tự dừng nhóm tiến trình mới nếu hết thời gian hoặc gần hết đĩa/RAM.
+
+KẾT QUẢ:
+CODE\KET QUA\07_CFD_TRAP_N3_S20049_<thời điểm>_<mã>\
+  DAU_VAO.json
+  TOM_TAT_CFD_VA_KIEM_TOAN.json    Chỉ có khi tính/kiểm toán xong.
+  LOI_CHAY.json                  Có nếu chạy lỗi.
+  CASE_VA_LOG\                   Bản sao case, trường nghiệm và log khi kết thúc.
+
+Khi đang chạy, log nằm trên ổ Ubuntu ở đường dẫn làm việc ghi trong
+DAU_VAO.json. Khi kết thúc/lỗi Python, case được sao chép về KET QUA.
+Thư mục native được giữ lại, không xóa tự động.
+Nếu tắt máy/kill đột ngột có thể chưa sao chép xong.
+
+Không thay đổi dữ liệu học máy hoặc model gốc.
+Kết quả giữ Scientific QA HOLD. Một ca và một lưới chưa đủ chứng minh
+độc lập lưới hay tính đúng vật lý của toàn bộ bộ dữ liệu.

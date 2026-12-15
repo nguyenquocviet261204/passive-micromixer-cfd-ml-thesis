@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.venv_ml/
+node_modules/
+.DS_Store
+Thumbs.db
+*.zip
+*.tar.gz
+*.mp4

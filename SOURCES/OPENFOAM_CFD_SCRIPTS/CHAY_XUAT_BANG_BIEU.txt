@@ -1,0 +1,36 @@
+XUẤT CSV VÀ BIỂU ĐỒ SAU KHI CFD HOÀN TẤT
+
+Đã chuẩn bị công cụ. Không tự theo dõi, không tự chạy xuất.
+Khi CFD xong, bạn báo để kiểm tra kết quả rồi xuất.
+
+Lệnh chạy sau này trong Ubuntu:
+cd "/mnt/c/Users/Mr. Viet/Desktop/CODE"
+/mnt/d/MICROMIXER_PROJECT/MICROMIXER_APP/.venv/bin/python -B 08_XUAT_BANG_BIEU_CFD.py
+
+Mặc định chọn ca 07_CFD_TRAP_N3_S20049_... mới nhất.
+Có thể chỉ định ca cụ thể bằng --run "/duong/dan/07_CFD_...".
+Phải có TOM_TAT_CFD_VA_KIEM_TOAN.json của ca đã tính và kiểm toán xong.
+Chưa có kết quả cuối thì báo chưa sẵn sàng, không chờ và không chạy lại CFD.
+
+Kết quả trong thư mục con BANG_BIEU_<thời điểm>_<mã> của ca:
+1. KET_QUA_CFD.csv              Thông số, MI (%), DeltaP (Pa), các trạng thái QA.
+2. HOI_TU_DONG_CHAY.csv         Số dư Ux/Uy/Uz/p theo log thật.
+3. HOI_TU_HOA_TRON.csv          Mỗi lần giải C và số dư thật.
+4. KIEM_TOAN_5_CHECKPOINT.csv   Cmin/Cmax, bảo toàn và residual ở 996..1000.
+5. TRANG_THAI_KIEM_TOAN.csv     Giá trị, ngưỡng kiểm tra và trạng thái từ ca.
+6. HOI_TU_FLOW_SCALAR.png/.svg
+7. KIEM_TOAN_5_CHECKPOINT.png/.svg
+
+CSV dùng UTF-8 BOM để mở bằng Excel, đơn vị ghi ở tên cột.
+Một cột một đại lượng, mỗi dòng một bản ghi. Không điền 0 cho số liệu thiếu.
+DU_LIEU_XUAT.json giữ bảng số liệu nguồn của lần xuất.
+XUAT_HOAN_TAT.json ghi nguồn, checksum và định nghĩa biểu đồ.
+
+Biểu đồ log không hiển thị giá trị residual bằng 0. CSV vẫn giữ đúng số 0.
+Mỗi điểm residual C trên biểu đồ là giá trị lớn nhất trong các lần giải của bước đó.
+Bước OpenFOAM không phải thời gian chạy máy và không được coi là thời gian vật lý ở ca steady này.
+Trạng thái Scientific QA HOLD giữ nguyên. Không tự gán PASS cho kết quả không đạt.
+
+Không thay đổi trường nghiệm, log CFD hoặc dữ liệu/model gốc.
+Không tạo thêm file XLSX vì đầu ra yêu cầu là CSV và ảnh biểu đồ.
+TAI_NGUYEN_XUAT dùng thư viện bảng tính đã có trên máy, không cài thêm gói.

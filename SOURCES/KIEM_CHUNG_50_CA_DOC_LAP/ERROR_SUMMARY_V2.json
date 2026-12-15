@@ -1,0 +1,387 @@
+{
+  "updated_at": "2026-12-09T21:10:40.759342+07:00",
+  "completed": 50,
+  "grouped": {
+    "TIM_THIET_KE": {
+      "all_measured": {
+        "n": 25,
+        "qualified_n": 1,
+        "metrics": {
+          "MI": {
+            "MAE": 8.00346739974599,
+            "RMSE": 10.543876287989056,
+            "bias": 0.33334240434326856,
+            "maximum_absolute_error": 23.825788512691545,
+            "MAPE_percent": 15.972486656475088,
+            "MAPE_defined_n": 25,
+            "MAPE_undefined_n": 0
+          },
+          "DeltaP": {
+            "MAE": 0.231359794463726,
+            "RMSE": 0.34041048034879834,
+            "bias": 0.187053091433975,
+            "maximum_absolute_error": 0.9693786347186446,
+            "MAPE_percent": 1.2607671428278644,
+            "MAPE_defined_n": 25,
+            "MAPE_undefined_n": 0
+          }
+        }
+      },
+      "qualified_only": {
+        "n": 1,
+        "qualified_n": 1,
+        "metrics": {
+          "MI": {
+            "MAE": 0.013345086539064965,
+            "RMSE": 0.013345086539064965,
+            "bias": 0.013345086539064965,
+            "maximum_absolute_error": 0.013345086539064965,
+            "MAPE_percent": 0.06273457857488718,
+            "MAPE_defined_n": 1,
+            "MAPE_undefined_n": 0
+          },
+          "DeltaP": {
+            "MAE": 0.002195423403950514,
+            "RMSE": 0.002195423403950514,
+            "bias": 0.002195423403950514,
+            "maximum_absolute_error": 0.002195423403950514,
+            "MAPE_percent": 0.012390262547701493,
+            "MAPE_defined_n": 1,
+            "MAPE_undefined_n": 0
+          }
+        }
+      }
+    },
+    "DU_DOAN_THIET_KE": {
+      "all_measured": {
+        "n": 25,
+        "qualified_n": 8,
+        "metrics": {
+          "MI": {
+            "MAE": 4.45820261001757,
+            "RMSE": 6.80393831189479,
+            "bias": -1.8394229395861599,
+            "maximum_absolute_error": 18.795741919668714,
+            "MAPE_percent": 11.519192357424574,
+            "MAPE_defined_n": 25,
+            "MAPE_undefined_n": 0
+          },
+          "DeltaP": {
+            "MAE": 0.8282286784165245,
+            "RMSE": 1.5237213879406477,
+            "bias": -0.014186661494520934,
+            "maximum_absolute_error": 6.562688911742981,
+            "MAPE_percent": 3.8929245623723743,
+            "MAPE_defined_n": 25,
+            "MAPE_undefined_n": 0
+          }
+        }
+      },
+      "qualified_only": {
+        "n": 8,
+        "qualified_n": 8,
+        "metrics": {
+          "MI": {
+            "MAE": 2.032330545434989,
+            "RMSE": 2.611523161262564,
+            "bias": 1.2605026695946697,
+            "maximum_absolute_error": 5.497186237018248,
+            "MAPE_percent": 9.028315219836434,
+            "MAPE_defined_n": 8,
+            "MAPE_undefined_n": 0
+          },
+          "DeltaP": {
+            "MAE": 0.7138682092635378,
+            "RMSE": 0.876511325100888,
+            "bias": 0.7138682092635378,
+            "maximum_absolute_error": 1.6754503803338672,
+            "MAPE_percent": 3.7300266357286023,
+            "MAPE_defined_n": 8,
+            "MAPE_undefined_n": 0
+          }
+        }
+      }
+    },
+    "ALL": {
+      "all_measured": {
+        "n": 50,
+        "qualified_n": 9,
+        "metrics": {
+          "MI": {
+            "MAE": 6.23083500488178,
+            "RMSE": 8.873187243839938,
+            "bias": -0.7530402676214456,
+            "maximum_absolute_error": 23.825788512691545,
+            "MAPE_percent": 13.745839506949832,
+            "MAPE_defined_n": 50,
+            "MAPE_undefined_n": 0
+          },
+          "DeltaP": {
+            "MAE": 0.5297942364401252,
+            "RMSE": 1.1039941492596492,
+            "bias": 0.08643321496972703,
+            "maximum_absolute_error": 6.562688911742981,
+            "MAPE_percent": 2.5768458526001194,
+            "MAPE_defined_n": 50,
+            "MAPE_undefined_n": 0
+          }
+        }
+      },
+      "qualified_only": {
+        "n": 9,
+        "qualified_n": 9,
+        "metrics": {
+          "MI": {
+            "MAE": 1.8079988277798864,
+            "RMSE": 2.4621716671313933,
+            "bias": 1.1219296048107137,
+            "maximum_absolute_error": 5.497186237018248,
+            "MAPE_percent": 8.032139593029596,
+            "MAPE_defined_n": 9,
+            "MAPE_undefined_n": 0
+          },
+          "DeltaP": {
+            "MAE": 0.6347934552791392,
+            "RMSE": 0.8263831263823255,
+            "bias": 0.6347934552791392,
+            "maximum_absolute_error": 1.6754503803338672,
+            "MAPE_percent": 3.316955927597391,
+            "MAPE_defined_n": 9,
+            "MAPE_undefined_n": 0
+          }
+        }
+      }
+    }
+  },
+  "by_scalar_end": {
+    "1000": {
+      "TIM_THIET_KE": {
+        "all_measured": {
+          "n": 23,
+          "qualified_n": 1,
+          "metrics": {
+            "MI": {
+              "MAE": 7.531155166398045,
+              "RMSE": 10.250972569131394,
+              "bias": 1.530594620655497,
+              "maximum_absolute_error": 23.825788512691545,
+              "MAPE_percent": 15.353410351559964,
+              "MAPE_defined_n": 23,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.24180916730451313,
+              "RMSE": 0.35264740663695926,
+              "bias": 0.2129874478016836,
+              "maximum_absolute_error": 0.9693786347186446,
+              "MAPE_percent": 1.3174378720940223,
+              "MAPE_defined_n": 23,
+              "MAPE_undefined_n": 0
+            }
+          }
+        },
+        "qualified_only": {
+          "n": 1,
+          "qualified_n": 1,
+          "metrics": {
+            "MI": {
+              "MAE": 0.013345086539064965,
+              "RMSE": 0.013345086539064965,
+              "bias": 0.013345086539064965,
+              "maximum_absolute_error": 0.013345086539064965,
+              "MAPE_percent": 0.06273457857488718,
+              "MAPE_defined_n": 1,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.002195423403950514,
+              "RMSE": 0.002195423403950514,
+              "bias": 0.002195423403950514,
+              "maximum_absolute_error": 0.002195423403950514,
+              "MAPE_percent": 0.012390262547701493,
+              "MAPE_defined_n": 1,
+              "MAPE_undefined_n": 0
+            }
+          }
+        }
+      },
+      "DU_DOAN_THIET_KE": {
+        "all_measured": {
+          "n": 25,
+          "qualified_n": 8,
+          "metrics": {
+            "MI": {
+              "MAE": 4.45820261001757,
+              "RMSE": 6.80393831189479,
+              "bias": -1.8394229395861599,
+              "maximum_absolute_error": 18.795741919668714,
+              "MAPE_percent": 11.519192357424574,
+              "MAPE_defined_n": 25,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.8282286784165245,
+              "RMSE": 1.5237213879406477,
+              "bias": -0.014186661494520934,
+              "maximum_absolute_error": 6.562688911742981,
+              "MAPE_percent": 3.8929245623723743,
+              "MAPE_defined_n": 25,
+              "MAPE_undefined_n": 0
+            }
+          }
+        },
+        "qualified_only": {
+          "n": 8,
+          "qualified_n": 8,
+          "metrics": {
+            "MI": {
+              "MAE": 2.032330545434989,
+              "RMSE": 2.611523161262564,
+              "bias": 1.2605026695946697,
+              "maximum_absolute_error": 5.497186237018248,
+              "MAPE_percent": 9.028315219836434,
+              "MAPE_defined_n": 8,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.7138682092635378,
+              "RMSE": 0.876511325100888,
+              "bias": 0.7138682092635378,
+              "maximum_absolute_error": 1.6754503803338672,
+              "MAPE_percent": 3.7300266357286023,
+              "MAPE_defined_n": 8,
+              "MAPE_undefined_n": 0
+            }
+          }
+        }
+      },
+      "ALL": {
+        "all_measured": {
+          "n": 48,
+          "qualified_n": 9,
+          "metrics": {
+            "MI": {
+              "MAE": 5.930659043283215,
+              "RMSE": 8.629208516600611,
+              "bias": -0.22462285863703255,
+              "maximum_absolute_error": 23.825788512691545,
+              "MAPE_percent": 13.356421812947781,
+              "MAPE_defined_n": 48,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.5472359960086858,
+              "RMSE": 1.1264199941081139,
+              "bias": 0.09466759920991041,
+              "maximum_absolute_error": 6.562688911742981,
+              "MAPE_percent": 2.658837189947331,
+              "MAPE_defined_n": 48,
+              "MAPE_undefined_n": 0
+            }
+          }
+        },
+        "qualified_only": {
+          "n": 9,
+          "qualified_n": 9,
+          "metrics": {
+            "MI": {
+              "MAE": 1.8079988277798864,
+              "RMSE": 2.4621716671313933,
+              "bias": 1.1219296048107137,
+              "maximum_absolute_error": 5.497186237018248,
+              "MAPE_percent": 8.032139593029596,
+              "MAPE_defined_n": 9,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.6347934552791392,
+              "RMSE": 0.8263831263823255,
+              "bias": 0.6347934552791392,
+              "maximum_absolute_error": 1.6754503803338672,
+              "MAPE_percent": 3.316955927597391,
+              "MAPE_defined_n": 9,
+              "MAPE_undefined_n": 0
+            }
+          }
+        }
+      }
+    },
+    "3000": {
+      "TIM_THIET_KE": {
+        "all_measured": {
+          "n": 2,
+          "qualified_n": 0,
+          "metrics": {
+            "MI": {
+              "MAE": 13.435058083247359,
+              "RMSE": 13.461743782094292,
+              "bias": -13.435058083247359,
+              "maximum_absolute_error": 14.282265232959936,
+              "MAPE_percent": 23.09186416299901,
+              "MAPE_defined_n": 2,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.11119200679467411,
+              "RMSE": 0.13545835135515522,
+              "bias": -0.11119200679467411,
+              "maximum_absolute_error": 0.18855674409035572,
+              "MAPE_percent": 0.6090537562670464,
+              "MAPE_defined_n": 2,
+              "MAPE_undefined_n": 0
+            }
+          }
+        },
+        "qualified_only": {
+          "n": 0,
+          "qualified_n": 0,
+          "metrics": {}
+        }
+      },
+      "DU_DOAN_THIET_KE": {
+        "all_measured": {
+          "n": 0,
+          "qualified_n": 0,
+          "metrics": {}
+        },
+        "qualified_only": {
+          "n": 0,
+          "qualified_n": 0,
+          "metrics": {}
+        }
+      },
+      "ALL": {
+        "all_measured": {
+          "n": 2,
+          "qualified_n": 0,
+          "metrics": {
+            "MI": {
+              "MAE": 13.435058083247359,
+              "RMSE": 13.461743782094292,
+              "bias": -13.435058083247359,
+              "maximum_absolute_error": 14.282265232959936,
+              "MAPE_percent": 23.09186416299901,
+              "MAPE_defined_n": 2,
+              "MAPE_undefined_n": 0
+            },
+            "DeltaP": {
+              "MAE": 0.11119200679467411,
+              "RMSE": 0.13545835135515522,
+              "bias": -0.11119200679467411,
+              "maximum_absolute_error": 0.18855674409035572,
+              "MAPE_percent": 0.6090537562670464,
+              "MAPE_defined_n": 2,
+              "MAPE_undefined_n": 0
+            }
+          }
+        },
+        "qualified_only": {
+          "n": 0,
+          "qualified_n": 0,
+          "metrics": {}
+        }
+      }
+    }
+  },
+  "note": "Scalar capped at 1000 from user request. Earlier 3000 results remain unchanged, separate endpoint summaries provided. All measured comparisons are diagnostic. Purposive sample, no population confidence claim."
+}
