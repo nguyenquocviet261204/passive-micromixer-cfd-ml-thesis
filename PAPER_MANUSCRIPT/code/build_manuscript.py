@@ -305,16 +305,18 @@ SECTIONS = [
         "resolution of 72 cells across width W and 18 layers across depth H (~741,312 cells at the medium mesh level; Figure 3). "
         "Momentum–pressure coupling used the steady SIMPLE algorithm with bounded Gauss linearUpwind discretization for momentum and GAMG/smoothSolver tolerances of 10⁻⁸. "
         "Using the converged frozen velocity field, scalar transport was solved with bounded Gauss deferred vanLeer01 discretization and solver tolerance 10⁻¹² (10 inner corrections) "
-        "to strictly preserve boundedness and mitigate artificial numerical diffusion (Table 2). Representative midplane velocity and concentration contours illustrating streamline deflection "
-        "and interfacial folding around staggered baffles are shown in Figures 4 and 5.",
+        "to strictly preserve boundedness and mitigate artificial numerical diffusion (Table 2). To justify the staggered baffle architecture prior to full design-space exploration, "
+        "a matched two-baffle rectangular benchmark (h = 0.286 mm, t = 0.622 mm, Re = 3.34) compared staggered versus symmetric opposing placements: the staggered layout simultaneously "
+        "delivered higher mixing (MI = 20.78% vs. 20.54%) and lower pressure drop (ΔP = 18.03 vs. 18.59 Pa) by inducing continuous serpentine deflection instead of abrupt single-plane throat constriction (Figure 4). "
+        "Midplane scalar concentration contours comparing all four baffle cross-sectional families under identical three-baffle dimensions are shown in Figure 5.",
         "Following the multi-level validation hierarchy, numerical reliability was audited across three CFD verification gates before surrogate training: "
         "(i) Level 1 (Solver Convergence & Automated QA Gates): Every case was audited against relative tracer flux conservation (< 10⁻⁶), "
         "scalar stationarity across the final five checkpoints (< 10⁻⁵), and physical boundedness (0 ≤ C ≤ 1). Across the 131 completed training cases, 130/131 satisfied "
         "strict tracer conservation (< 10⁻⁶, typical ~10⁻⁹), 103/131 satisfied strict scalar stationarity, and 60/131 met zero numerical overshoot (bounds within ~10⁻⁴ where flagged). "
-        "(ii) Level 3 (Analytical Straight-Channel Poiseuille Benchmark): On the obstacle-free rectangular microchannel (Table 3, Figure 6a), simulated ΔP converged monotonically "
-        "toward the exact rectangular Hagen–Poiseuille analytical solution as mesh size increased from 32,768 cells (3.821% ΔP error, 2.209% velocity error) to 110,592 cells "
+        "(ii) Level 3 (Analytical Straight-Channel Poiseuille Benchmark): On the obstacle-free rectangular microchannel (Table 3, Figure 6a–b), both simulated ΔP and the mid-length parabolic velocity profile U_x(y) at x = 25 mm converged monotonically "
+        "toward the exact rectangular Hagen–Poiseuille analytical solution (ΔP_exact = 17.527 Pa) as mesh size increased from 32,768 cells (3.821% ΔP error, 2.209% L₂ velocity error) to 110,592 cells "
         "(1.758% ΔP error, 1.027% velocity error) and 373,248 cells (0.800% ΔP error, 0.466% velocity error), confirming solver, boundary-condition, and fluid-property correctness. "
-        "(iii) Level 2 (Baffled Micromixer Mesh Independence): On a representative staggered baffled mixer (Table 3, Figure 6b), ΔP varied by only +0.48% from Coarse (372,708 cells: 18.394 Pa) "
+        "(iii) Level 2 (Baffled Micromixer Mesh Independence): On a representative staggered baffled mixer (Table 3, Figure 6c), ΔP varied by only +0.48% from Coarse (372,708 cells: 18.394 Pa) "
         "to Medium (741,312 cells: 18.483 Pa) and +0.22% from Medium to Fine (1,496,610 cells: 18.524 Pa), confirming complete hydrodynamic mesh independence at the Medium mesh. "
         "In contrast, MI decreased from 44.28% (Coarse) and 43.02% (Medium) to 34.69% (Fine), transparently reflecting persistent high-Péclet (Pe = 3340) numerical diffusion sensitivity "
         "in scalar advection. Because running 185+ cases at 1.5M+ cells was computationally infeasible on workstation resources, the Medium mesh (~741k cells) was fixed uniformly across "
@@ -399,7 +401,10 @@ SECTIONS = [
         f"At the balanced knee design (Table 5), shifting from Conventional Knee (λ = 0: TRAP, N = 8, h/W = 0.253, S/W = 2.243, MI = {ro['lambda_0.0']['knee_design']['MI_mu']:.2f} ± {ro['lambda_0.0']['knee_design']['MI_std']:.2f}%, "
         f"ΔP = {ro['lambda_0.0']['knee_design']['dP_mu']:.3f} ± {ro['lambda_0.0']['knee_design']['dP_std']:.3f} Pa) to Conservative Knee (λ = 2: TRAP, N = 8, h/W = 0.268, S/W = 3.155, "
         f"MI = {ro['lambda_2.0']['knee_design']['MI_mu']:.2f} ± {ro['lambda_2.0']['knee_design']['MI_std']:.2f}%, ΔP = {ro['lambda_2.0']['knee_design']['dP_mu']:.3f} ± {ro['lambda_2.0']['knee_design']['dP_std']:.3f} Pa) "
-        f"reduces pressure uncertainty by 34.2% and training-support distance from {ro['lambda_0.0']['knee_design']['nn_dist_train']:.2f} to {ro['lambda_2.0']['knee_design']['nn_dist_train']:.2f} at a negligible 0.21 Pa trade-off."
+        f"reduces pressure uncertainty by 34.2% and training-support distance from {ro['lambda_0.0']['knee_design']['nn_dist_train']:.2f} to {ro['lambda_2.0']['knee_design']['nn_dist_train']:.2f} at a negligible 0.21 Pa trade-off. "
+        "Three-dimensional CFD flow-field inspection of a representative high-mixing seven-baffle trapezoidal candidate (Figure 14) directly corroborates this Pareto dominance: "
+        "progressive scalar homogenization along the channel (Figure 14a) is driven by sustained alternating 3D streamline deflection (Figure 14b), transverse advective particle folding across successive staggered baffles (Figure 14c), "
+        "and localized coherent Q-criterion shear/vortex cores anchored along the inclined baffle flanks and crest shoulders (Figure 14d–e)."
     ]),
     ("10. Independent CFD Verification and Generalization Validation", [
         "We evaluated out-of-sample reliability across four stringent validation protocols (Levels 5 and 6) beyond standard cross-validation:",
@@ -483,11 +488,11 @@ ADMIN_SECTIONS = [
 
 FIGURES_META = [
     ("Fig01_Overall_Framework.png", "Figure 1. Overall physics-informed, uncertainty-aware surrogate modeling and robust multi-objective optimization framework (OpenFOAM v14 → PI-GPR → Robust NSGA-II → Multi-level CFD verification).", 6.3),
-    ("Fig02_Micromixer_Geometry.png", "Figure 2. Parametric 3D staggered passive micromixer geometry: (a) full 50 mm microchannel domain; (b) four parameterized baffle cross-sectional families (RECT, TRAP, ROUND, TRI) with exact solid-area fractions α_area.", 6.3),
-    ("Fig03_Computational_Mesh.png", "Figure 3. Body-fitted structured 3D hexahedral computational mesh generated via blockMesh around a staggered baffle obstruction (~741k nominal cells, 72 × 18 cross-section).", 6.2),
-    ("Fig04_Velocity_Field.png", "Figure 4. Representative midplane velocity magnitude field |u| (m/s) illustrating laminar core acceleration and streamline deflection around staggered baffles at Re = 3.34.", 6.2),
-    ("Fig05_Concentration_Field.png", "Figure 5. Representative midplane passive scalar concentration field C illustrating advective interfacial stretching and mixing development at Pe = 3340.", 6.2),
-    ("Fig06_Mesh_Independence.png", "Figure 6. Numerical verification: (a) Level 3 analytical straight-channel Hagen–Poiseuille benchmark errors; (b) Level 2 baffled micromixer mesh independence for ΔP and MI.", 6.3),
+    ("Fig02_Micromixer_Geometry.png", "Figure 2. Parametric 3D staggered passive micromixer geometry and boundary conditions: (a) 50 mm microchannel domain with staggered baffles and boundary conditions; (b) split-inlet cross-section (W = 1.0 mm, H = 0.5 mm, Dh = 0.667 mm); (c) four baffle cross-sectional families (RECT, TRAP, ROUND, TRI) with exact solid-area fractions α_area.", 6.3),
+    ("Fig03_Computational_Mesh.png", "Figure 3. Body-fitted structured 3D hexahedral computational mesh generated via blockMesh: (a) global mesh across staggered baffles; (b) local body-fitted midplane mesh around a trapezoidal baffle (~741k nominal cells, 72 × 18 cross-section).", 6.3),
+    ("Fig04_Velocity_Field.png", "Figure 4. Laminar hydrodynamic streamline mechanisms at Re = 3.34: (a) 3D velocity-colored streamlines around a trapezoidal baffle; (b) staggered two-baffle layout (MI = 20.78%, ΔP = 18.03 Pa) versus (c) symmetric opposing layout (MI = 20.54%, ΔP = 18.59 Pa).", 6.3),
+    ("Fig05_Concentration_Field.png", "Figure 5. Side-by-side midplane passive scalar concentration contours C across all four baffle cross-sectional families (RECT, TRI, ROUND, TRAP) under matched three-baffle geometry at Pe = 3340.", 6.2),
+    ("Fig06_Mesh_Independence.png", "Figure 6. Multi-level CFD numerical verification: (a) Level 3 straight-channel Hagen–Poiseuille ΔP and L₂ velocity error convergence; (b) mid-length parabolic velocity profile U_x(y) at x = 25 mm vs. analytical solution; (c) Level 2 baffled micromixer mesh independence for ΔP and MI.", 6.4),
     ("Fig07_Dataset_Distribution.png", "Figure 7. CFD dataset overview: (a) MI vs. ΔP objective distribution across 131 training and 50 independent verification simulations; (b) MI distribution by baffle family.", 6.3),
     ("Fig08_ML_Predicted_vs_CFD.png", "Figure 8. Parity plots of PI-GPR predictions (μ ± 1.96σ) against OpenFOAM CFD for MI and ΔP under 5-fold CV (n = 131) and independent CFD verification (n = 50).", 6.2),
     ("Fig09_Uncertainty_Map_Calibration.png", "Figure 9. GPR uncertainty quantification: (a) 2D spatial uncertainty map σ_MI over (h/W, S/W) for TRAP (N = 6); (b) ΔP uncertainty calibration on 50 unseen CFD cases (Spearman ρs = 0.711, p = 7.2 × 10⁻⁹).", 6.3),
@@ -495,6 +500,7 @@ FIGURES_META = [
     ("Fig11_Robust_vs_Conventional_Optimization.png", "Figure 11. Robust vs. conventional NSGA-II: (a) conservative Pareto fronts for λ ∈ {0, 0.5, 1.0, 2.0}; (b) monotonic reduction in predictive uncertainty and nearest-neighbor distance to CFD training support.", 6.3),
     ("Fig12_CFD_Verification_50Cases.png", "Figure 12. Independent 50-case CFD verification comparing baseline dimensional ExtraTrees against proposed PI-GPR across Pareto (n = 25), General (n = 25), and Overall (n = 50) groups.", 6.3),
     ("Fig13_Generalization_LOGO_OOD_LearningCurve.png", "Figure 13. Generalization and efficiency: (a) Leave-One-Shape-Out unseen-geometry ΔP RMSE; (b) OOD Reynolds and fluid-property scaling audit; (c) RQ4 sample-efficiency learning curve.", 6.4),
+    ("Fig14_Optimal_TRAP_Flow_Physics.png", "Figure 14. Three-dimensional CFD flow-physics visualization of a representative high-mixing seven-baffle trapezoidal micromixer: (a) full-channel concentration field C; (b) 3D velocity-colored streamlines; (c) advective particle trajectories and interfacial folding; (d–e) Q-criterion coherent shear/vortex core structures (isometric and front projections).", 6.3),
 ]
 
 fig_after_sec = {
@@ -505,7 +511,7 @@ fig_after_sec = {
     "7. Surrogate Modeling and Five-Model Benchmark": [7],
     "8. Uncertainty Estimation and Calibration": [8],
     "9. Robust Multi-Objective Optimization (NSGA-II)": [9, 10],
-    "10. Independent CFD Verification and Generalization Validation": [11, 12],
+    "10. Independent CFD Verification and Generalization Validation": [11, 12, 13],
 }
 tbl_after_sec = {
     "3. Physical Model and Governing Equations": (TABLE1_ROWS, "Table 1. Geometric design space, fluid properties, and dimensionless parameters.", "tab:params"),
