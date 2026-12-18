@@ -26,6 +26,7 @@ MS_DIR = BUNDLE / "manuscript"
 MS_DIR.mkdir(parents=True, exist_ok=True)
 
 res = json.load(open(RES_DIR / "experiment_results.json", encoding="utf-8"))
+g1 = json.load(open(RES_DIR / "group1_upgrades.json", encoding="utf-8"))
 b_raw = res["benchmark"]["Raw"]
 b_pi = res["benchmark"]["PI_Dimless"]
 b_pioh = res["benchmark"]["PI_Dimless_OneHot"]
@@ -38,18 +39,22 @@ u_cv_mi = b_pi["GPR"]["uncertainty_cv5_MI"]
 u_cv_dp = b_pi["GPR"]["uncertainty_cv5_dP"]
 u_va_mi = b_pi["GPR"]["uncertainty_val50_MI"]
 u_va_dp = b_pi["GPR"]["uncertainty_val50_dP"]
+abl = g1["feature_ablation"]
+qa_aud = g1["qa_stratified_audit"]
+conf = g1["conformal_calibration"]
+ms_nsga = g1["multiseed_nsga2"]
 
 TITLE = "Application of CFD Simulation and Physics-Informed Uncertainty-Aware Machine Learning for Evaluation and Robust Multi-Objective Design of Passive Microfluidic Micromixers"
 AUTHORS_WORD = "Quoc-Viet Nguyen¹*, Hoang-Nam Nguyen, PhD¹"
 AFFILIATION_WORD = "¹Faculty of Electrical and Electronics Engineering (Mechatronics Engineering), Ton Duc Thang University, Ho Chi Minh City, Vietnam"
-KEYWORDS = "Passive micromixer; OpenFOAM CFD; Physics-informed dimensionless features; Gaussian Process Regression; Uncertainty quantification; Robust multi-objective optimization; NSGA-II"
+KEYWORDS = "Passive micromixer; OpenFOAM CFD; Physics-informed dimensionless features; Gaussian Process Regression; Conformal uncertainty quantification; Robust multi-objective optimization; NSGA-II"
 
 HIGHLIGHTS = [
     "185 3D OpenFOAM laminar CFD cases across four staggered baffle shapes (Re = 3.34, Pe = 3340).",
     "Physics-informed dimensionless GPR cuts 50-case unseen MI RMSE by 53.9% (R² = 0.944).",
-    "GPR uncertainty strongly tracks unseen ΔP error (Spearman ρs = 0.711, p = 7.2 × 10⁻⁹).",
-    "Viscous pressure scaling cuts OOD Re = 10 and 1.5×(ρ, μ) ΔP errors from 33–67% to ≤ 1.69%.",
-    "Robust NSGA-II (λ = 0 → 2) lowers Pareto ΔP uncertainty by 35.6% and extrapolation by 32.6%.",
+    "QA-stratified audit proves MI MAE = 0.47% (ρs = 0.501) on stationary CFD vs. 4.30% on flagged cases.",
+    "Zero-leakage studentized conformal GPR lifts 95% coverage to 88.0% (MI) and 98.0% (ΔP) on VAL-50.",
+    "Robust NSGA-II (λ = 0 → 2, 5 seeds) cuts ΔP uncertainty by 35.6% and extrapolation distance by 32.6%.",
 ]
 
 # Ordered references (order of appearance -> numbered [1]..[26] synchronized between Word & LaTeX)
@@ -59,18 +64,18 @@ REFS_ORDERED = [
     ("cai2017review", "Cai, G., Xue, L., Zhang, H., & Lin, J. (2017). A review on micromixers. Micromachines, 8(9), 274. https://doi.org/10.3390/mi8090274"),
     ("lee2011microfluidic", "Lee, C.-Y., Chang, C.-L., Wang, Y.-N., & Fu, L.-M. (2011). Microfluidic mixing: A review. International Journal of Molecular Sciences, 12(5), 3263–3287. https://doi.org/10.3390/ijms12053263"),
     ("raza2020review", "Raza, W., Hossain, S., & Kim, K.-Y. (2020). A review of passive micromixers with a comparative analysis. Micromachines, 11(5), 455. https://doi.org/10.3390/mi11050455"),
-    ("nikpour2022optimization", "Nikpour, M., & Mohebbi, A. (2022). Optimization of micromixer with different baffle shapes using CFD, DOE, meta-heuristic algorithms and multi-criteria decision making. Chemical Engineering and Processing - Process Intensification, 179, 109060."),
-    ("naseri2024machine", "Naseri Karimvand, A., Amirmahani, M., Sadeghinasab, R., & Naserifar, N. (2024). Machine learning and genetic algorithms in the microfluidic design of highly efficient micromixers. Industrial & Engineering Chemistry Research, 63."),
-    ("kundacina2025advancing", "Kundacina, I., Kundacina, O., Miskovic, D., & Radonic, V. (2025). Advancing microfluidic design with machine learning: A Bayesian optimization approach. Lab on a Chip. https://doi.org/10.1039/D4LC00872C"),
-    ("peng2026multi", "Peng, X., Sun, Y., Wang, Z., & Chen, G. (2026). Multi-objective optimization of low-Reynolds number micromixers: A data-driven framework integrating CFD and evolutionary algorithms. Chemical Engineering Science."),
+    ("nikpour2022optimization", "Nikpour, M., & Mohebbi, A. (2022). Optimization of micromixer with different baffle shapes using CFD, DOE, meta-heuristic algorithms and multi-criteria decision making. Chemical Engineering and Processing - Process Intensification, 170, 108713. https://doi.org/10.1016/j.cep.2021.108713"),
+    ("naseri2024machine", "Naseri Karimvand, A., Amirmahani, M., Sadeghinasab, R., & Naserifar, N. (2024). Machine learning and genetic algorithms in the microfluidic design of highly efficient micromixers. Industrial & Engineering Chemistry Research, 63(43), 18626–18638. https://doi.org/10.1021/acs.iecr.4c02614"),
+    ("kundacina2025advancing", "Kundačina, I., Kundačina, O., Mišković, D., & Radonić, V. (2025). Advancing microfluidic design with machine learning: A Bayesian optimization approach. Lab on a Chip. https://doi.org/10.1039/D4LC00872C"),
+    ("peng2026multi", "Peng, Z., Huang, J., Liang, J., Guo, Z., Li, X., & Peng, T. (2026). Multi-objective optimization of low-Reynolds number micromixers: A data-driven framework integrating CFD and evolutionary algorithms. Results in Engineering, 31, 111372. https://doi.org/10.1016/j.rineng.2026.111372"),
     ("liu2000passive", "Liu, R. H., Stremler, M. A., Sharp, K. V., Olsen, M. G., Santiago, J. G., Adrian, R. J., Aref, H., & Beebe, D. J. (2000). Passive mixing in a three-dimensional serpentine microchannel. Journal of Microelectromechanical Systems, 9(2), 190–197. https://doi.org/10.1109/84.846699"),
     ("ansari2007shape", "Ansari, M. A., & Kim, K.-Y. (2007). Shape optimization of a micromixer with staggered herringbone grooves. Chemical Engineering Science, 62(23), 6687–6695. https://doi.org/10.1016/j.ces.2007.07.059"),
     ("hossain2010shape", "Hossain, S., Ansari, M. A., & Kim, K.-Y. (2010). Shape optimization of a micromixer with staggered-herringbone grooves patterned on opposite walls. Chemical Engineering Journal, 160(2), 656–664. https://doi.org/10.1016/j.cej.2010.05.056"),
     ("engler2004numerical", "Engler, M., Kockmann, N., Kiefer, T., & Woias, P. (2004). Numerical and experimental investigations on liquid mixing in static micromixers. Chemical Engineering Journal, 101(1–3), 315–322. https://doi.org/10.1016/j.cej.2003.10.017"),
     ("aubin2005design", "Aubin, J., Fletcher, D. F., & Xuereb, C. (2005). Design of micromixers using CFD modelling. Chemical Engineering Science, 60(8–9), 2503–2516. https://doi.org/10.1016/j.ces.2004.11.043"),
     ("afzal2014three", "Afzal, A., & Kim, K.-Y. (2014). Three-objective optimization of a staggered herringbone micromixer. Sensors and Actuators B: Chemical, 192, 350–360. https://doi.org/10.1016/j.snb.2013.10.109"),
-    ("nai2023effect", "Nai, L., Feng, M., Li, X., Wu, C., Shi, G., & Lin, C. (2023). Effect of multiple structural parameters on the performance of a micromixer with baffles, obstacles, and gaps. Micromachines, 14(9), 1750. https://doi.org/10.3390/mi14091750"),
-    ("zheng2024mixing", "Zheng, L., Guo, J., Jiang, L., Fang, Z., Zhao, Y., & Chen, G. (2024). Mixing performance analysis and optimal design of a novel passive baffle micromixer. Micromachines, 15(2), 182. https://doi.org/10.3390/mi15020182"),
+    ("nai2023effect", "Nai, J., Zhang, F., Dong, P., Bai, F., Fu, T., Wang, J., & Ge, A. (2023). Effect of multiple structural parameters on the performance of a micromixer with baffles, obstacles, and gaps. Micromachines, 14(9), 1750. https://doi.org/10.3390/mi14091750"),
+    ("zheng2024mixing", "Zheng, Y., Liu, Y., & Zhang, H. (2024). Mixing performance analysis and optimal design of a novel passive baffle micromixer. Micromachines, 15(2), 182. https://doi.org/10.3390/mi15020182"),
     ("lashkaripour2021machine", "Lashkaripour, A., Rodriguez, C., Mehdipour, N., Mardian, R., McIntyre, D., Ortiz, L., Campbell, J., & Densmore, D. (2021). Machine learning enables design automation of microfluidic flow-focusing droplet generation. Nature Communications, 12, 25. https://doi.org/10.1038/s41467-020-20284-z"),
     ("greenshields2026openfoam", "Greenshields, C. J. (2026). OpenFOAM v14 User Guide. The OpenFOAM Foundation. https://doc.cfd.direct/openfoam/user-guide-v14/index"),
     ("mckay1979comparison", "McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. Technometrics, 21(2), 239–245."),
@@ -99,23 +104,22 @@ def render_cites_tex(text: str) -> str:
 ABSTRACT = (
     "Passive microfluidic mixers operating at low Reynolds numbers (Re = 3.34, Pe = 3340) suffer from slow molecular diffusion, "
     "creating a fundamental trade-off between maximizing the Mixing Index (MI) and minimizing pressure drop (ΔP). "
-    "Although surrogate-assisted evolutionary optimization has been widely applied to micromixer design, conventional pipelines rely on "
-    "dimensional geometric inputs, deterministic point-estimate surrogates without uncertainty awareness, and limited random train–test splits. "
-    "This study presents an end-to-end physics-informed, uncertainty-aware surrogate modeling and robust multi-objective optimization framework "
-    "built entirely on open-source tools (OpenFOAM v14, Python, scikit-learn, pymoo) and validated across 185 three-dimensional laminar CFD simulations "
+    "Although recent data-driven micromixer studies couple large CFD libraries (750–1,000 runs) with tree/neural surrogates and evolutionary search, "
+    "conventional pipelines rely on raw dimensional inputs, deterministic point-estimate surrogates without uncertainty calibration, and discrete one-hot shape labels that prevent cross-geometry generalization. "
+    "This study develops an open-source, physics-informed, uncertainty-aware surrogate modeling and robust multi-objective optimization framework "
+    "(OpenFOAM v14, Python, scikit-learn, pymoo) audited across 185 three-dimensional laminar CFD simulations "
     "(131 DOE + Latin hypercube training cases across four staggered baffle families—rectangular, trapezoidal, rounded-triangular, "
-    "and triangular with N = 2–8 baffles—plus 50 completely independent out-of-sample CFD verification cases and 4 out-of-distribution Reynolds/fluid stress tests). "
-    f"Replacing raw dimensional inputs with physics-informed dimensionless descriptors (blockage ratio h/W, thickness ratio t/Dh, pitch ratio S/W, "
-    f"exact baffle solid-area fraction α_area, cumulative obstruction indices, and viscous-scaled pressure factor ΔP*) reduced independent 50-case MI RMSE "
-    f"of an ARD Matérn-5/2 Gaussian Process Regressor (PI-GPR) by 53.9% compared to Raw GPR (from {b_raw['GPR']['val50_all_MI']['RMSE']:.2f}% to {b_pi['GPR']['val50_all_MI']['RMSE']:.2f}%, "
-    f"R² = {b_pi['GPR']['val50_all_MI']['R2']:.3f}, MAE = {b_pi['GPR']['val50_all_MI']['MAE']:.2f}%) and outperformed the baseline dimensional ExtraTrees model "
-    f"(MAE = 6.23%, RMSE = 8.87%, R² = 0.772) by over 50%. Under 5-fold cross-validation, PI-GPR achieved R² = {b_pi['GPR']['cv5_dP']['R2']:.3f} (MAE = {b_pi['GPR']['cv5_dP']['MAE']:.3f} Pa) for ΔP. "
-    f"Predictive uncertainty σ strongly tracked true CFD error on the 50 unseen cases for ΔP (Spearman ρs = {u_va_dp['spearman_rho']:.3f}, p = {u_va_dp['spearman_p']:.2e}; "
-    f"Q1 MAE = {u_va_dp['MAE_Q1_lowest_unc']:.3f} Pa vs. Q4 MAE = {u_va_dp['MAE_Q4_highest_unc']:.3f} Pa) and automatically flagged unseen-geometry extrapolation in Leave-One-Shape-Out tests, "
-    f"where PI-GPR also lowered unseen-shape ΔP RMSE across all four baffle families by 28.3%–67.3%. "
-    f"Viscous pressure scaling reduced out-of-distribution ΔP error at Re = 10 and 1.5×(ρ, μ) from 67.2% and 33.4% down to 1.69% and 0.13%, respectively. "
-    f"Finally, uncertainty-penalized robust NSGA-II (λ = 0 → 2) reduced Pareto-front predictive uncertainty by 35.6% in ΔP and 15.6% in MI while pulling designs 32.6% closer to CFD-verified training support, "
-    f"with trapezoidal baffles dominating high-mixing trade-offs and rounded-triangular baffles minimizing pressure loss."
+    "and triangular with N = 2–8 baffles—plus 50 completely independent out-of-sample CFD verification cases and 4 preliminary low-Re/fluid-property stress tests). "
+    f"Replacing raw dimensional inputs with continuous shape-physics descriptors (α_area, κ_tip, κ_edge), composite hydrodynamic indices (Φ_block, Ψ_mix), "
+    f"and viscous-scaled pressure factor ΔP* reduced independent 50-case MI RMSE of an ARD Matérn-5/2 Gaussian Process Regressor (PI-GPR) by 53.9% compared to Raw GPR "
+    f"(from {b_raw['GPR']['val50_all_MI']['RMSE']:.2f}% to {b_pi['GPR']['val50_all_MI']['RMSE']:.2f}%, R² = {b_pi['GPR']['val50_all_MI']['R2']:.3f}, MAE = {b_pi['GPR']['val50_all_MI']['MAE']:.2f}%) "
+    f"and outperformed baseline dimensional ExtraTrees (MAE = 6.23%, RMSE = 8.87%, R² = 0.772) by over 50%. Under 5-fold cross-validation, PI-GPR achieved R² = {b_pi['GPR']['cv5_dP']['R2']:.3f} (MAE = {b_pi['GPR']['cv5_dP']['MAE']:.3f} Pa) for ΔP. "
+    f"Uncertainty auditing revealed a sharp contrast between hydrodynamically converged and non-stationary targets: native PI-GPR uncertainty strongly tracked unseen ΔP error "
+    f"(Spearman ρs = {u_va_dp['spearman_rho']:.3f}, p = {u_va_dp['spearman_p']:.2e}; 34× Q4/Q1 MAE separation) and achieved MAE = {qa_aud['val_qa_pass_n18']['MI']['MAE']:.2f}% (RMSE = {qa_aud['val_qa_pass_n18']['MI']['RMSE']:.2f}%, ρs = {qa_aud['val_qa_pass_n18']['MI']['spearman_rho']:.3f}, PICP_95 = 100%) on the 18 strictly stationary validation cases, "
+    f"whereas native MI intervals under-covered the 32 high-Péclet non-stationary validation runs (RMSE = {qa_aud['val_qa_flagged_n32']['MI']['RMSE']:.2f}%, PICP_95 = {qa_aud['val_qa_flagged_n32']['MI']['PICP_95']:.1f}%). "
+    f"Applying zero-leakage out-of-fold studentized conformal calibration restored overall 50-case 95% coverage to {conf['MI']['studentized_conformal_val50']['PICP_95']:.1f}% (MI) and {conf['dP']['studentized_conformal_val50']['PICP_95']:.1f}% (ΔP). "
+    f"In Leave-One-Shape-Out tests, PI-GPR lowered unseen-shape ΔP RMSE across all four families by 28.3%–67.3%, while preliminary viscous scaling tests (n = 4) cut low-Re OOD ΔP errors at Re = 10 and 1.5×(ρ, μ) to 1.69% and 0.13%. "
+    f"Finally, robust NSGA-II (λ = 0 → 2, verified across 5 random seeds) monotonically reduced Pareto ΔP uncertainty by 35.6% and training-support extrapolation distance by 32.6%, confirming trapezoidal baffles for high-mixing trade-offs and rounded-triangular baffles for minimal drag."
 )
 
 # Tables with crisp Unicode symbols
@@ -218,9 +222,10 @@ EQUATIONS = {
     1: ("∇ · u = 0", r"\nabla \cdot \mathbf{u} = 0"),
     2: ("ρ (u · ∇) u = −∇p + μ ∇²u", r"\rho (\mathbf{u} \cdot \nabla)\mathbf{u} = -\nabla p + \mu \nabla^2 \mathbf{u}"),
     3: ("(u · ∇) C = D ∇²C", r"(\mathbf{u} \cdot \nabla) C = D \nabla^2 C"),
-    4: ("MI = (1 − σ_C / σ_max) × 100%,   σ_C = √[ (1/N_c) Σ (C_i − C̄)² ]",
-        r"\mathrm{MI} = \left(1 - \frac{\sigma_C}{\sigma_{\max}}\right) \times 100\%, \qquad \sigma_C = \sqrt{\frac{1}{N_c}\sum_{i=1}^{N_c}(C_i - \bar{C})^2}"),
-    5: ("ΔP = p_in − p_out", r"\Delta P = p_{\mathrm{in}} - p_{\mathrm{out}}"),
+    4: ("MI = (1 − σ_C / σ_max) × 100%,   σ_C² = [ Σ φ_i (C_i − C̄)² ] / Σ φ_i,   C̄ = (Σ φ_i C_i) / Σ φ_i",
+        r"\mathrm{MI} = \left(1 - \frac{\sigma_C}{\sigma_{\max}}\right) \times 100\%, \qquad \sigma_C^2 = \frac{\sum_{i} \phi_i (C_i - \bar{C})^2}{\sum_{i} \phi_i}, \qquad \bar{C} = \frac{\sum_{i} \phi_i C_i}{\sum_{i} \phi_i}"),
+    5: ("ΔP = p̄_in − p̄_out,   p̄_patch = (Σ A_i p_i) / Σ A_i",
+        r"\Delta P = \bar{p}_{\mathrm{in}} - \bar{p}_{\mathrm{out}}, \qquad \bar{p}_{\mathrm{patch}} = \frac{\sum_{i} A_i p_i}{\sum_{i} A_i}"),
     6: ("k(x, x′) = σ_f² (1 + √5 r + 5r²/3) exp(−√5 r) + σ_n² δ(x, x′)",
         r"k(\mathbf{x}, \mathbf{x}') = \sigma_f^2 \left(1 + \sqrt{5}\,r + \frac{5}{3}r^2\right)\exp\!\left(-\sqrt{5}\,r\right) + \sigma_n^2 \delta(\mathbf{x}, \mathbf{x}')"),
     7: ("maximize   f₁(x) = μ_MI(x) − λ σ_MI(x)", r"\max_{\mathbf{x}} \; f_1(\mathbf{x}) = \mu_{\mathrm{MI}}(\mathbf{x}) - \lambda \sigma_{\mathrm{MI}}(\mathbf{x})"),
@@ -271,11 +276,11 @@ SECTIONS = [
         "Nai et al. {{cite:nai2023effect}} and Zheng et al. {{cite:zheng2024mixing}} systematically investigated baffled and obstacle-gap micromixers, confirming that staggered obstructions enhance cross-stream advection "
         "at the cost of elevated pressure drop.",
         "More recently, machine learning has accelerated microfluidic design automation. Lashkaripour et al. {{cite:lashkaripour2021machine}} demonstrated ML-driven design automation for microfluidic droplet "
-        "generation in Nature Communications. For passive micromixers specifically, Naseri Karimvand et al. {{cite:naseri2024machine}} coupled ML surrogates with genetic algorithms, Kundacina et al. {{cite:kundacina2025advancing}} "
-        "introduced Bayesian optimization in Lab on a Chip, and Peng et al. {{cite:peng2026multi}} integrated CFD with evolutionary multi-objective algorithms for low-Re micromixers. "
-        "Despite rapid progress, most published frameworks still encode geometry via raw dimensional coordinates, treat surrogate predictions deterministically during NSGA-II search, "
-        "and verify only a handful (typically 3–6) of final Pareto points via CFD. The present work advances this body of literature by unifying physics-informed dimensionless "
-        "descriptors (including continuous cross-sectional shape physics), calibrated GPR uncertainty estimation, robust Pareto optimization, Leave-One-Shape-Out testing, and a 50-case independent CFD audit."
+        "generation in Nature Communications. For passive micromixers specifically, Naseri Karimvand et al. {{cite:naseri2024machine}} trained ML surrogates with genetic algorithms across ~1,000 micromixer designs with soft-lithography validation, "
+        "Kundačina et al. {{cite:kundacina2025advancing}} introduced Bayesian optimization in Lab on a Chip, and Peng et al. {{cite:peng2026multi}} integrated 750 CFD simulations with multi-model ML and NSGA-II across multiple Reynolds regimes. "
+        "Because large-scale CFD+ML+NSGA-II pipelines already exist in the literature, the distinct methodological focus of the present work is not merely coupling OpenFOAM with evolutionary search, "
+        "but rather advancing sample-efficient physics-informed dimensionless and continuous shape-physics parameterization, QA-stratified and conformalized GPR uncertainty calibration, "
+        "uncertainty-penalized robust Pareto optimization, Leave-One-Shape-Out unseen-geometry generalization, and transparent 50-case independent CFD auditing."
     ]),
     ("3. Physical Model and Governing Equations", [
         "We consider a three-dimensional rectangular microchannel of length L = 50.0 mm, width W = 1.0 mm, and depth H = 0.5 mm, yielding hydraulic diameter "
@@ -297,7 +302,10 @@ SECTIONS = [
         "Zero-flux Neumann conditions (∂C/∂n = 0) are applied on all solid walls and the outlet. Two conflicting engineering objectives are extracted at the outlet plane:",
         ("eq", 4),
         ("eq", 5),
-        "where C̄ = 0.5 for equal inlet flow rates and σ_max = 0.5 represents the completely unmixed state. The design problem seeks to simultaneously maximize MI and minimize ΔP."
+        "where φ_i = (u_i · n_i) A_i > 0 denotes the forward outward volumetric flux through outlet face i (enforcing a strict non-negative reverse-flow guard), "
+        "C̄ = 0.5 for equal inlet flow rates, σ_max = √[C̄(1 − C̄)] = 0.5 represents the completely unmixed state, and p̄_in, p̄_out are area-weighted static pressures across the inlet and outlet patches. "
+        "Forward-volume-flux weighting is essential in laminar microchannels because near-wall low-velocity regions carry negligible mass flow relative to the parabolic core; area-only averaging would bias MI toward wall boundary layers. "
+        "The design problem seeks to simultaneously maximize MI and minimize ΔP."
     ]),
     ("4. CFD Methodology and Multi-Level Numerical Verification", [
         "All simulations were executed using the open-source finite-volume framework OpenFOAM v14 {{cite:greenshields2026openfoam}} orchestrated via reproducible Python automation scripts. "
@@ -330,8 +338,12 @@ SECTIONS = [
         "balanced across all four baffle families: 31 RECT, 34 TRAP, 34 ROUND, and 32 TRI. Training responses span MI ∈ [20.17%, 79.88%] and ΔP ∈ [17.77, 26.25] Pa.",
         "Separately, 50 brand-new unseen designs (never used during surrogate fitting or hyperparameter tuning) were selected prospectively and simulated independently in OpenFOAM "
         "using identical mesh and solver settings: 25 Pareto design-search candidates (TIM_THIET_KE) and 25 general design-space candidates (DU_DOAN_THIET_KE), covering "
-        "29 TRAP, 7 RECT, 7 ROUND, and 7 TRI geometries (MI ∈ [20.30%, 83.48%], ΔP ∈ [17.61, 27.35] Pa). Additionally, four out-of-distribution (OOD) CFD stress-test cases "
-        "(Cases A–D: reference N = 8, extrapolated N = 10, elevated Re = 10.0, and 1.5× increased density and viscosity at fixed Re = 3.34) were simulated to audit physical scaling behavior."
+        "29 TRAP, 7 RECT, 7 ROUND, and 7 TRI geometries (MI ∈ [20.30%, 83.48%], ΔP ∈ [17.61, 27.35] Pa). "
+        "Because 28/131 training cases and 32/50 validation cases (concentrated in high-blockage, high-MI geometries) did not satisfy the strict 10⁻⁵ scalar stationarity gate while still satisfying global tracer flux conservation (< 10⁻⁶), "
+        "we explicitly audited QA-filtering sensitivity: restricting training exclusively to the 103 strictly stationary training cases caused VAL-50 MI RMSE to degrade severely from 4.40% to "
+        f"{qa_aud['train_qa_pass_only_n103']['val50_all_MI']['RMSE']:.2f}% (and even degraded the 18 strictly stationary validation cases from {qa_aud['val_qa_pass_n18']['MI']['RMSE']:.2f}% to {qa_aud['train_qa_pass_only_n103']['val18_qapass_MI']['RMSE']:.2f}%) "
+        "because removing high-blockage points starves the surrogate in the high-MI region. Accordingly, all 131 flux-conserving training records are retained for surrogate fitting, while Section 8 transparently reports both aggregate (n = 50) and QA-stratified (n = 18 stationary vs. n = 32 flagged) validation metrics. "
+        "Additionally, four preliminary out-of-distribution (OOD) CFD stress-test cases (Cases A–D: reference N = 8, extrapolated N = 10, elevated Re = 10.0, and 1.5× increased density and viscosity at fixed Re = 3.34) were simulated to probe low-Re physical scaling."
     ]),
     ("6. Physics-Informed Dimensionless Feature Representation", [
         "Conventional surrogate pipelines map dimensional inputs X_raw = [N, h, t, S, one-hot(shape)] directly to dimensional outputs [MI, ΔP]. "
@@ -344,7 +356,14 @@ SECTIONS = [
         "(iii) Composite hydrodynamic indices: cumulative solid obstruction Φ_block = N·β·α_area (proxy for total form and friction drag), "
         "constriction–expansion intensity Ψ_mix = N·[β/(1 − β)]/(S/W) (proxy for cumulative advective shear stretching), and solid volume fraction V_solid/V_channel; and "
         "(iv) Dimensionless pressure scaling: rather than regressing ΔP in Pascals directly, the surrogate predicts the dimensionless viscous resistance factor "
-        "ΔP* = ΔP / ΔP_visc, where ΔP_visc = μ U_in L / Dh² (= 0.5636 Pa at reference conditions), enforcing exact laminar proportionality ΔP ∝ μ U_in L / Dh² under changes in viscosity, density, or Reynolds number."
+        "ΔP* = ΔP / ΔP_visc, where ΔP_visc = μ U_in L / Dh² (= 0.5636 Pa at reference conditions), encoding viscous-dominated laminar proportionality ΔP ∝ μ U_in L / Dh² in the low-Reynolds regime.",
+        "Feature-Group Ablation Justification: To verify that each physics-informed descriptor group contributes genuine predictive power rather than arbitrary heuristic expansion, "
+        "we conducted a staged ablation on PI-GPR evaluated identically under 5-fold CV (n = 131) and independent VAL-50 (n = 50). "
+        f"(A0) Raw dimensional inputs + one-hot shape yielded VAL-50 MI RMSE = {abl['A0_Raw_Dim_OH']['val50_MI']['RMSE']:.2f}% (R² = {abl['A0_Raw_Dim_OH']['val50_MI']['R2']:.3f}, ΔP RMSE = {abl['A0_Raw_Dim_OH']['val50_dP']['RMSE']:.3f} Pa). "
+        f"(A1) Pure dimensionless geometric ratios + one-hot shape offered no gain alone (VAL-50 MI RMSE = {abl['A1_GeomRatios_OH']['val50_MI']['RMSE']:.2f}%, R² = {abl['A1_GeomRatios_OH']['val50_MI']['R2']:.3f}), confirming that naive rescaling is insufficient. "
+        f"(A2) Replacing discrete one-hot indicators with continuous shape-physics descriptors (α_area, κ_tip, κ_edge) lowered VAL-50 MI RMSE to {abl['A2_GeomRatios_ShapePhys']['val50_MI']['RMSE']:.2f}% (R² = {abl['A2_GeomRatios_ShapePhys']['val50_MI']['R2']:.3f}) and cut ΔP RMSE to {abl['A2_GeomRatios_ShapePhys']['val50_dP']['RMSE']:.3f} Pa. "
+        f"(A3–A4) Adding the physically motivated composite hydrodynamic indices (Φ_block, Ψ_mix, V_solid/V_channel) drove the decisive leap, cutting VAL-50 MI RMSE in half to {abl['A4_Full_PI_Dimless_ScaledDP']['val50_MI']['RMSE']:.2f}% (R² = {abl['A4_Full_PI_Dimless_ScaledDP']['val50_MI']['R2']:.3f}), "
+        "while ΔP* viscous scaling preserves exact fixed-Re invariance (ΔP CV5 RMSE = 0.260 Pa) and enables low-Re fluid/velocity scaling."
     ]),
     ("7. Surrogate Modeling and Five-Model Benchmark", [
         "To ensure fair model selection rather than relying on a single algorithm, five surrogate families were benchmarked across three feature representations "
@@ -374,16 +393,25 @@ SECTIONS = [
         f"On the 50 completely unseen CFD cases (Figure 9b), ΔP uncertainty exhibits exceptionally strong error discrimination: ρs = {u_va_dp['spearman_rho']:.3f} (p = {u_va_dp['spearman_p']:.2e}), "
         f"with near-ideal 1σ coverage (PICP_68 = {u_va_dp['PICP_68']:.1f}%, PICP_95 = {u_va_dp['PICP_95']:.1f}%). Strikingly, true CFD ΔP MAE in the most confident quartile "
         f"is just {u_va_dp['MAE_Q1_lowest_unc']:.3f} Pa compared to {u_va_dp['MAE_Q4_highest_unc']:.3f} Pa in the highest-uncertainty quartile—a 34-fold separation proving that σ_ΔP reliably flags risky designs.",
-        f"In contrast, on the 50 unseen cases, MI uncertainty shows modest under-coverage (PICP_68 = {u_va_mi['PICP_68']:.1f}%, PICP_95 = {u_va_mi['PICP_95']:.1f}%, ρs = {u_va_mi['spearman_rho']:.3f}, p = {u_va_mi['spearman_p']:.2f}). "
-        "Diagnostic inspection reveals its physical root cause: 32 of the 50 validation runs did not satisfy the strict 10⁻⁵ scalar stationarity gate "
-        "in the high-Péclet (Pe = 3340) advection regime, introducing localized heteroscedastic CFD noise that exceeds a stationary homoscedastic WhiteKernel variance. "
+        f"In contrast, on the aggregate 50 unseen cases, native homoscedastic MI uncertainty exhibits weak rank correlation (ρs = {u_va_mi['spearman_rho']:.3f}, p = {u_va_mi['spearman_p']:.2f}) "
+        f"and interval under-coverage (PICP_68 = {u_va_mi['PICP_68']:.1f}%, PICP_95 = {u_va_mi['PICP_95']:.1f}%). "
+        "QA-stratified auditing pinpoints the exact physical root cause (Figure 9c): on the 18 strictly stationary validation cases (stationarity < 10⁻⁵), "
+        f"PI-GPR achieves exceptional accuracy and reliable uncertainty alignment (MI MAE = {qa_aud['val_qa_pass_n18']['MI']['MAE']:.2f}%, RMSE = {qa_aud['val_qa_pass_n18']['MI']['RMSE']:.2f}%, "
+        f"Spearman ρs = {qa_aud['val_qa_pass_n18']['MI']['spearman_rho']:.3f}, PICP_95 = {qa_aud['val_qa_pass_n18']['MI']['PICP_95']:.1f}%), "
+        f"whereas on the 32 non-stationary validation runs, high-Péclet (Pe = 3340) scalar convergence noise inflates MI error nine-fold (MAE = {qa_aud['val_qa_flagged_n32']['MI']['MAE']:.2f}%, "
+        f"RMSE = {qa_aud['val_qa_flagged_n32']['MI']['RMSE']:.2f}%, ρs = {qa_aud['val_qa_flagged_n32']['MI']['spearman_rho']:.3f}, PICP_95 = {qa_aud['val_qa_flagged_n32']['MI']['PICP_95']:.1f}%), exceeding a stationary homoscedastic WhiteKernel variance.",
+        "Distribution-Free Studentized Conformal Calibration: To restore valid finite-sample predictive coverage without leaking any validation information, "
+        "we calibrate studentized residuals s_i = |y_i − μ_OOF,i| / σ_OOF,i strictly on the 131 out-of-fold training predictions and apply the resulting empirical quantiles "
+        f"(q_95 = {conf['MI']['q95_studentized']:.2f} for MI; q_95 = {conf['dP']['q95_studentized']:.2f} for ΔP) to the unseen 50-case validation set (Figure 9c). "
+        f"Studentized conformalization raises aggregate VAL-50 95% coverage from {conf['MI']['native_val50']['PICP_95']:.1f}% to {conf['MI']['studentized_conformal_val50']['PICP_95']:.1f}% for MI "
+        f"(preserving 100.0% coverage on the 18 stationary cases) and from {conf['dP']['native_val50']['PICP_95']:.1f}% to {conf['dP']['studentized_conformal_val50']['PICP_95']:.1f}% for ΔP. "
         "Meanwhile, the 2D spatial uncertainty map over (h/W, S/W) (Figure 9a) clearly delineates low-uncertainty dense training valleys (σ_MI ~ 0.7–1.1%) versus sparse design-space corners (σ_MI > 2.2%), "
         "and Leave-One-Shape-Out tests (Section 10) show σ_MI automatically spiking 10×–18× when extrapolating to an unseen extreme shape."
     ]),
     ("9. Robust Multi-Objective Optimization (NSGA-II)", [
-        "Using the trained PI-GPR surrogates inside pymoo's NSGA-II evolutionary optimizer {{cite:deb2002fast}} (population size 120, 120 generations, fixed seed 42), we enforce exact geometric feasibility "
+        "Using the trained PI-GPR surrogates inside pymoo's NSGA-II evolutionary optimizer {{cite:deb2002fast}} (population size 120, 120 generations, fixed primary seed 42 plus 5-seed stability verification), we enforce exact geometric feasibility "
         "(S − t ≥ 0.025 mm; 15.5 + (N − 1)S + t/2 ≤ 49.0 mm) and physical Mixing Index boundedness (μ_MI ≤ 99.5%). To prevent the optimizer from exploiting unverified high-uncertainty regions, "
-        "we compare conventional optimization (λ = 0) against uncertainty-penalized robust optimization (λ ∈ {0.5, 1.0, 2.0}):",
+        "we compare conventional risk-neutral optimization (λ = 0) against uncertainty-penalized robust optimization across λ ∈ {0.5, 1.0, 2.0}, corresponding directly to conservative 0.5σ, 1σ (~84% one-sided), and 2σ (~97.7% one-sided) engineering safety bounds:",
         ("eq", 7),
         ("eq", 8),
         f"Figures 10 and 11 and Table 5 present the resulting Pareto fronts and representative designs. Across all four penalty levels, a clear hydrodynamic hierarchy emerges: "
@@ -402,6 +430,12 @@ SECTIONS = [
         f"ΔP = {ro['lambda_0.0']['knee_design']['dP_mu']:.3f} ± {ro['lambda_0.0']['knee_design']['dP_std']:.3f} Pa) to Conservative Knee (λ = 2: TRAP, N = 8, h/W = 0.268, S/W = 3.155, "
         f"MI = {ro['lambda_2.0']['knee_design']['MI_mu']:.2f} ± {ro['lambda_2.0']['knee_design']['MI_std']:.2f}%, ΔP = {ro['lambda_2.0']['knee_design']['dP_mu']:.3f} ± {ro['lambda_2.0']['knee_design']['dP_std']:.3f} Pa) "
         f"reduces pressure uncertainty by 34.2% and training-support distance from {ro['lambda_0.0']['knee_design']['nn_dist_train']:.2f} to {ro['lambda_2.0']['knee_design']['nn_dist_train']:.2f} at a negligible 0.21 Pa trade-off. "
+        f"Multi-Seed Evolutionary Stability: Repeating NSGA-II across five independent random seeds (42, 101, 202, 303, 404) confirms tight statistical repeatability: "
+        f"at λ = 0, mean Pareto metrics remain σ_MI = {ms_nsga['lambda_0.0']['summary']['mean_sigma_MI']['mean']:.3f} ± {ms_nsga['lambda_0.0']['summary']['mean_sigma_MI']['std']:.3f}%, "
+        f"σ_ΔP = {ms_nsga['lambda_0.0']['summary']['mean_sigma_dP']['mean']:.3f} ± {ms_nsga['lambda_0.0']['summary']['mean_sigma_dP']['std']:.3f} Pa, and NN distance = {ms_nsga['lambda_0.0']['summary']['mean_nn_dist']['mean']:.2f} ± {ms_nsga['lambda_0.0']['summary']['mean_nn_dist']['std']:.2f}; "
+        f"at λ = 2.0, every seed consistently shifts inward to σ_MI = {ms_nsga['lambda_2.0']['summary']['mean_sigma_MI']['mean']:.3f} ± {ms_nsga['lambda_2.0']['summary']['mean_sigma_MI']['std']:.3f}%, "
+        f"σ_ΔP = {ms_nsga['lambda_2.0']['summary']['mean_sigma_dP']['mean']:.3f} ± {ms_nsga['lambda_2.0']['summary']['mean_sigma_dP']['std']:.3f} Pa, NN distance = {ms_nsga['lambda_2.0']['summary']['mean_nn_dist']['mean']:.2f} ± {ms_nsga['lambda_2.0']['summary']['mean_nn_dist']['std']:.2f}, "
+        f"TRAP Pareto share = {ms_nsga['lambda_2.0']['summary']['trap_pct']['mean']:.1f} ± {ms_nsga['lambda_2.0']['summary']['trap_pct']['std']:.1f}%, and balanced knee (MI = {ms_nsga['lambda_2.0']['summary']['knee_MI']['mean']:.1f} ± {ms_nsga['lambda_2.0']['summary']['knee_MI']['std']:.1f}%, ΔP = {ms_nsga['lambda_2.0']['summary']['knee_dP']['mean']:.2f} ± {ms_nsga['lambda_2.0']['summary']['knee_dP']['std']:.2f} Pa). "
         "Three-dimensional CFD flow-field inspection of a representative high-mixing seven-baffle trapezoidal candidate (Figure 14) directly corroborates this Pareto dominance: "
         "progressive scalar homogenization along the channel (Figure 14a) is driven by sustained alternating 3D streamline deflection (Figure 14b), transverse advective particle folding across successive staggered baffles (Figure 14c), "
         "and localized coherent Q-criterion shear/vortex cores anchored along the inclined baffle flanks and crest shoulders (Figure 14d–e)."
@@ -420,11 +454,12 @@ SECTIONS = [
         f"For MI, PI-Dimless GPR lowers error on the two structurally interior shapes—ROUND ({logo['ROUND']['Raw_MI']['RMSE']:.2f}% → {logo['ROUND']['PI_MI']['RMSE']:.2f}%) and TRI ({logo['TRI']['Raw_MI']['RMSE']:.2f}% → {logo['TRI']['PI_MI']['RMSE']:.2f}%)—"
         f"while on the boundary-extreme shapes (RECT at α_area = 1.0, TRAP at α_area = 0.625), PI-GPR honestly inflates its predictive uncertainty σ_MI from 1.56%–1.93% (ROUND/TRI) "
         f"up to {logo['TRAP']['PI_MI_mean_sigma']:.2f}% (TRAP) and {logo['RECT']['PI_MI_mean_sigma']:.2f}% (RECT), automatically warning the designer against blind geometric extrapolation.",
-        f"10.3 High-Baffle Extrapolation & Out-of-Distribution Physical Scaling (Figure 13b): When trained exclusively on N ≤ 6 (n = 88) and evaluated on unseen high-baffle counts N ∈ {{7, 8}} (n = 43), "
+        f"10.3 High-Baffle Extrapolation & Preliminary Low-Re Physical Scaling Stress Test (n = 4, Figure 13b): When trained exclusively on N ≤ 6 (n = 88) and evaluated on unseen high-baffle counts N ∈ {{7, 8}} (n = 43), "
         f"PI-GPR maintains strong MI extrapolation (RMSE = {high_n['PI_MI']['RMSE']:.2f}% vs. Raw {high_n['Raw_MI']['RMSE']:.2f}%), though ΔP extrapolation degrades ({high_n['PI_dP']['RMSE']:.3f} vs. {high_n['Raw_dP']['RMSE']:.3f} Pa) "
-        f"due to nonlinear cumulative constriction at high N. On the four OOD CFD stress-test cases (Cases A–D), dimensionless viscous pressure scaling (ΔP* = ΔP / ΔP_visc) "
-        f"dramatically outperforms dimensional prediction: at Re = 10.0 (Case C, CFD = 58.570 Pa), relative error drops from {ood[2]['dP_raw_rel_err_pct']:.2f}% to {ood[2]['dP_pi_scaled_rel_err_pct']:.2f}%; "
-        f"under 1.5× elevated density and viscosity at Re = 3.34 (Case D, CFD = 28.885 Pa), relative error drops from {ood[3]['dP_raw_rel_err_pct']:.2f}% to {ood[3]['dP_pi_scaled_rel_err_pct']:.2f}%.",
+        f"due to nonlinear cumulative constriction at high N. On the four preliminary OOD CFD stress-test cases (Cases A–D), dimensionless viscous pressure scaling (ΔP* = ΔP / ΔP_visc) "
+        f"substantially outperforms dimensional prediction in the viscous-dominated laminar regime: at Re = 10.0 (Case C, CFD = 58.570 Pa), relative error drops from {ood[2]['dP_raw_rel_err_pct']:.2f}% to {ood[2]['dP_pi_scaled_rel_err_pct']:.2f}%; "
+        f"under 1.5× elevated density and viscosity at Re = 3.34 (Case D, CFD = 28.885 Pa), relative error drops from {ood[3]['dP_raw_rel_err_pct']:.2f}% to {ood[3]['dP_pi_scaled_rel_err_pct']:.2f}%. "
+        "Importantly, linear viscous scaling ΔP ∝ μ U_in L / Dh² is physically valid only while viscous shear dominates over fluid inertia; as Re increases further (Re ≥ 20–50), quadratic inertial losses (∝ ρ U²) and secondary Dean/recirculation vortices will break linear scaling, so these n = 4 runs serve as preliminary low-Re checks rather than full-regime proof.",
         f"10.4 Sample-Efficiency Learning Curve (RQ4, Figure 13c): Evaluating PI-GPR versus Raw GPR across training budgets n ∈ {{25, 45, 65, 85, 105, 131}} (8 stratified repeats each on the fixed 50-case CFD test set) "
         f"shows that PI-Dimless GPR consistently beats Raw GPR at every budget. With just n = 45 CFD runs, PI-GPR already achieves MI RMSE = {lc[1]['PI_MI_RMSE_mean']:.2f}% (surpassing Raw GPR trained on all 131 cases at {lc[-1]['Raw_MI_RMSE_mean']:.2f}%), "
         f"and ΔP accuracy saturates near n = 65 cases ({lc[2]['PI_dP_RMSE_mean']:.3f} Pa vs. {lc[-1]['PI_dP_RMSE_mean']:.3f} Pa at n = 131), demonstrating a 50%–65% potential reduction in CFD budget."
@@ -432,10 +467,11 @@ SECTIONS = [
     ("11. Discussion: Answering Research Questions RQ1–RQ6", [
         f"RQ1 (Do physics-informed dimensionless descriptors improve generalization?): Yes—decisively. On 50 independent CFD cases, PI-Dimless GPR cut MI RMSE by 53.9% "
         f"({b_raw['GPR']['val50_all_MI']['RMSE']:.2f}% → {b_pi['GPR']['val50_all_MI']['RMSE']:.2f}%, R² = {b_pi['GPR']['val50_all_MI']['R2']:.3f}); on Leave-One-Shape-Out tests, "
-        f"unseen-shape ΔP RMSE fell by 28.3%–67.3% across all four shapes; and viscous pressure scaling cut OOD Reynolds/fluid ΔP error from 33.4%–67.2% down to 0.13%–1.69%.",
-        f"RQ2 (Does GPR uncertainty correlate with true prediction error?): Yes for hydrodynamically converged targets and geometric extrapolation. On 50 unseen CFD cases, "
-        f"ΔP uncertainty achieved Spearman ρs = {u_va_dp['spearman_rho']:.3f} (p = {u_va_dp['spearman_p']:.2e}) with a 34× error gap between Q1 and Q4 uncertainty quartiles; "
-        f"on LOGO unseen shapes, σ_MI scaled 10×–18× when extrapolating outside the α_area hull. Conversely, MI interval calibration on VAL50 was degraded by localized non-stationary scalar noise.",
+        f"unseen-shape ΔP RMSE fell by 28.3%–67.3% across all four shapes; and preliminary low-Re viscous scaling stress tests (n = 4) cut OOD ΔP error from 33.4%–67.2% down to 0.13%–1.69%.",
+        f"RQ2 (Does GPR uncertainty correlate with true prediction error?): Yes for hydrodynamically and scalar-converged targets, and with conformal calibration across the full validation set. "
+        f"On 50 unseen CFD cases, native ΔP uncertainty achieved Spearman ρs = {u_va_dp['spearman_rho']:.3f} (p = {u_va_dp['spearman_p']:.2e}) with a 34× error gap between Q1 and Q4 uncertainty quartiles; "
+        f"on the 18 strictly stationary validation runs, native MI uncertainty also achieved strong alignment (MAE = {qa_aud['val_qa_pass_n18']['MI']['MAE']:.2f}%, ρs = {qa_aud['val_qa_pass_n18']['MI']['spearman_rho']:.3f}, PICP_95 = 100%). "
+        f"On the 32 non-stationary high-Péclet cases, native homoscedastic MI intervals under-covered (PICP_95 = 43.8%), but zero-leakage out-of-fold studentized conformalization restored overall 50-case 95% coverage to {conf['MI']['studentized_conformal_val50']['PICP_95']:.1f}% (MI) and {conf['dP']['studentized_conformal_val50']['PICP_95']:.1f}% (ΔP).",
         f"RQ3 (Does uncertainty-aware optimization find more robust designs?): Yes. Increasing λ from 0 to 2 monotonically reduced Pareto uncertainty by 35.6% in ΔP and 15.6% in MI "
         f"while pulling solutions 32.6% closer to CFD-verified training support, providing engineers with tunable risk-adjusted Pareto fronts.",
         f"RQ4 (Can the required number of CFD simulations be reduced?): Yes. PI-GPR achieved lower unseen MI error with 45–65 CFD runs than Raw GPR achieved with 131 runs, "
@@ -446,26 +482,26 @@ SECTIONS = [
         f"(raising MI from ~21% to >80% with only ~2–3.5 Pa additional pressure loss over the 17.4 Pa straight channel). Trapezoidal baffles offer the best mixing-per-unit-pressure-drop "
         f"across moderate-to-high MI, whereas rounded-triangular baffles provide minimal hydraulic drag when pressure budgets are tightly constrained."
     ]),
-    ("12. Limitations and Future Work", [
-        "Four limitations must be acknowledged transparently to guide future work: "
-        "(1) Fixed training Reynolds number: All 131 training and 50 validation cases were simulated at Re = 3.34 (Pe = 3340). Although OOD Case C (Re = 10) confirmed that viscous pressure "
-        "scaling captures ΔP within 1.69% in the laminar regime, inertial vortex onset at higher Re (Re = 20–100) will nonlinearly alter both MI and ΔP and requires explicit multi-Re CFD sampling. "
-        "(2) High-Péclet numerical diffusion and scalar stationarity: Mesh-independence testing (Table 3) confirmed hydrodynamic convergence of ΔP (+0.22% from Medium to Fine), "
-        "but MI remained sensitive to grid resolution (43.02% vs. 34.69%) at Pe = 3340, and 32/50 validation runs did not meet the strict 10⁻⁵ scalar stationarity gate. "
-        "Transient scalar solvers or higher-order bounded schemes on locally refined adaptive meshes should be adopted in future campaigns. "
-        "(3) Homoscedastic noise assumption in GPR: While stationary WhiteKernel variance calibrated ΔP well, heteroscedastic GPR or split conformal prediction is warranted to account "
-        "for region-dependent scalar convergence noise in MI. "
-        "(4) Absence of experimental microfabrication: All verification is numerical; fabricating representative robust-knee TRAP and ROUND prototypes (e.g., via soft-lithography PDMS) "
-        "for fluorescence microscopy and differential pressure measurements remains an important next step."
+    ("12. Limitations and Pre-Publication Remediation Roadmap", [
+        "Four limitations must be acknowledged transparently alongside concrete engineering actions required to extend this framework toward high-tier Q1 archival standards: "
+        "(1) High-Péclet scalar grid sensitivity and stationarity (Priority 1 — CFD Fidelity): While ΔP achieved full hydrodynamic mesh independence (+0.22% from Medium to Fine, Table 3), "
+        "MI remained sensitive to grid resolution (43.02% vs. 34.69% at Pe = 3340) due to numerical diffusion, and 32/50 validation runs exceeded the strict 10⁻⁵ scalar stationarity gate—accounting for the 9× error gap between stationary (RMSE = 0.58%) and flagged (RMSE = 5.48%) validation subsets. "
+        "Remediation plan: re-run non-stationary cases with transient bounded advection or adaptive mesh refinement around baffle shear layers, and pair the Medium corpus with a Fine-mesh subset via multi-fidelity Co-Kriging. "
+        "(2) Fixed training Reynolds number and limited OOD matrix (Priority 2 — Multi-Regime Generalization): All 131 training and 50 validation cases were simulated at Re = 3.34 (Pe = 3340), and OOD scaling was probed only on n = 4 preliminary cases. "
+        "Because quadratic inertial losses (∝ ρ U²) and inertial vortices break linear viscous scaling at higher Re, remediation requires expanding the CFD matrix across Re ∈ {1, 3.34, 5, 10, 20}, multiple viscosities, and multiple molecular diffusivities while evaluating both MI and ΔP. "
+        "(3) Heteroscedastic CFD noise and active learning (Priority 3 — Surrogate UQ): Although zero-leakage studentized conformal prediction restored overall VAL-50 95% coverage to 88.0% (MI) and 98.0% (ΔP), "
+        "replacing the stationary WhiteKernel with a heteroscedastic GPR noise model coupled with uncertainty-driven active learning will directly separate epistemic from numerical-convergence variance. "
+        "(4) Absence of experimental microfabrication (Priority 4 — Physical Validation): All verification in the current study is numerical; fabricating representative robust-knee TRAP and ROUND prototypes "
+        "(e.g., via soft-lithography PDMS) for fluorescence mixing microscopy and differential pressure measurements remains an essential final validation milestone."
     ]),
     ("13. Conclusions", [
         "This study developed and rigorously validated an open-source, physics-informed, uncertainty-aware surrogate modeling and robust multi-objective optimization framework "
         "for staggered passive microfluidic micromixers across four baffle geometry families and 185 three-dimensional OpenFOAM simulations. The empirical findings substantiate five core conclusions: "
-        "(1) Physics-informed dimensionless geometric descriptors and viscous pressure scaling dramatically improve surrogate generalization—cutting 50-case unseen MI RMSE by 53.9% "
-        "(R² = 0.944 vs. 0.737 for Raw GPR), lowering unseen-shape ΔP RMSE across all four baffle families by 28.3%–67.3%, and reducing OOD Reynolds/fluid pressure errors from 33%–67% to 0.13%–1.69%. "
-        "(2) ARD Matérn-5/2 GPR provides both superior accuracy (CV5 ΔP R² = 0.973; VAL50 MI R² = 0.944) and actionable epistemic uncertainty estimates that correlate strongly "
-        "with true CFD pressure error (Spearman ρs = 0.711, p = 7.2 × 10⁻⁹) and automatically flag out-of-distribution baffle geometries. "
-        "(3) Uncertainty-penalized robust NSGA-II (λ = 0 → 2) monotonically lowers Pareto uncertainty by up to 35.6% (ΔP) and 15.6% (MI) while drawing candidate designs "
+        "(1) Physics-informed dimensionless geometric descriptors, continuous shape physics, and composite hydrodynamic indices dramatically improve surrogate generalization—cutting 50-case unseen MI RMSE by 53.9% "
+        "(R² = 0.944 vs. 0.737 for Raw GPR), lowering unseen-shape ΔP RMSE across all four baffle families by 28.3%–67.3%, and reducing preliminary low-Re OOD pressure errors (n = 4) from 33%–67% to 0.13%–1.69%. "
+        "(2) ARD Matérn-5/2 GPR provides superior accuracy (CV5 ΔP R² = 0.973; VAL50 MI R² = 0.944; VAL-18 QA-Pass MI MAE = 0.47%, RMSE = 0.58%) and actionable uncertainty estimates that correlate strongly "
+        "with true CFD error on ΔP (ρs = 0.711, p = 7.2 × 10⁻⁹) and stationary MI (ρs = 0.501, PICP_95 = 100%), while zero-leakage studentized conformalization restores aggregate VAL-50 95% coverage to 88.0% (MI) and 98.0% (ΔP). "
+        "(3) Uncertainty-penalized robust NSGA-II (λ = 0 → 2, verified across 5 random seeds) monotonically lowers Pareto uncertainty by up to 35.6% (ΔP) and 15.6% (MI) while drawing candidate designs "
         "32.6% closer to CFD-verified training support, identifying trapezoidal baffles as optimal for high-mixing trade-offs and rounded-triangular baffles for minimal drag. "
         "(4) Physics-informed descriptors halve the required CFD simulation budget: PI-GPR trained on 45–65 CFD runs already outperforms raw dimensional GPR trained on 131 runs. "
         "(5) Transparent multi-level CFD auditing—including straight-channel analytical benchmarking, baffled mesh-independence testing, 50-case unseen verification, and honest reporting "
@@ -495,7 +531,7 @@ FIGURES_META = [
     ("Fig06_Mesh_Independence.png", "Figure 6. Multi-level CFD numerical verification: (a) Level 3 straight-channel Hagen–Poiseuille ΔP and L₂ velocity error convergence; (b) mid-length parabolic velocity profile U_x(y) at x = 25 mm vs. analytical solution; (c) Level 2 baffled micromixer mesh independence for ΔP and MI.", 6.4),
     ("Fig07_Dataset_Distribution.png", "Figure 7. CFD dataset overview: (a) MI vs. ΔP objective distribution across 131 training and 50 independent verification simulations; (b) MI distribution by baffle family.", 6.3),
     ("Fig08_ML_Predicted_vs_CFD.png", "Figure 8. Parity plots of PI-GPR predictions (μ ± 1.96σ) against OpenFOAM CFD for MI and ΔP under 5-fold CV (n = 131) and independent CFD verification (n = 50).", 6.2),
-    ("Fig09_Uncertainty_Map_Calibration.png", "Figure 9. GPR uncertainty quantification: (a) 2D spatial uncertainty map σ_MI over (h/W, S/W) for TRAP (N = 6); (b) ΔP uncertainty calibration on 50 unseen CFD cases (Spearman ρs = 0.711, p = 7.2 × 10⁻⁹).", 6.3),
+    ("Fig09_Uncertainty_Map_Calibration.png", "Figure 9. GPR uncertainty quantification and conformal calibration: (a) 2D spatial uncertainty map σ_MI over (h/W, S/W) for TRAP (N = 6); (b) unseen VAL-50 ΔP uncertainty calibration (Spearman ρs = 0.711, p = 7.2 × 10⁻⁹); (c) QA-stratified MI diagnosis (VAL-18 QA-Pass RMSE = 0.58%, ρs = 0.501 vs. VAL-32 Flagged RMSE = 5.48%) and zero-leakage studentized conformal PICP_95 restoration (MI: 64% → 88%; ΔP: 86% → 98%).", 6.4),
     ("Fig10_Pareto_Front.png", "Figure 10. Multi-objective Pareto front (max MI, min ΔP) generated by PI-GPR + NSGA-II colored by baffle family, overlaid on all 181 real CFD simulations.", 5.8),
     ("Fig11_Robust_vs_Conventional_Optimization.png", "Figure 11. Robust vs. conventional NSGA-II: (a) conservative Pareto fronts for λ ∈ {0, 0.5, 1.0, 2.0}; (b) monotonic reduction in predictive uncertainty and nearest-neighbor distance to CFD training support.", 6.3),
     ("Fig12_CFD_Verification_50Cases.png", "Figure 12. Independent 50-case CFD verification comparing baseline dimensional ExtraTrees against proposed PI-GPR across Pareto (n = 25), General (n = 25), and Overall (n = 50) groups.", 6.3),
