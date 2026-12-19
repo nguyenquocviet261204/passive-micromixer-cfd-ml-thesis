@@ -5,8 +5,7 @@
 **Authors**: Quoc-Viet Nguyen* ([ORCID: 0009-0009-4521-2705](https://orcid.org/0009-0009-4521-2705)), Hoang-Nam Nguyen, PhD — Faculty of Electrical and Electronics Engineering (Mechatronics Engineering), Ton Duc Thang University, Ho Chi Minh City, Vietnam.
 
 ## Contents
-- `manuscript/paper_manuscript.docx`: Complete formatted Word manuscript (13 sections + Highlights/CRediT/Competing Interest/Data Availability/Acknowledgments, Eqs. 1–8, Tables 1–6, all **14** embedded 300-DPI figures, **26** publisher-verified references).
-- `manuscript/paper_manuscript.tex` & `manuscript/references.bib`: Ready-to-compile LaTeX manuscript (`natbib` + 23 `\cite{}` calls, 8 `\begin{equation}`, 14 figures) and verified BibTeX bibliography.
+- `manuscript/paper_manuscript.docx` & `manuscript/paper_manuscript.tex`: *Withheld from the public repository prior to journal submission and peer review.* All reproducible code, OpenFOAM campaign scripts, verified bibliography (`references.bib`), figures, and machine-readable datasets remain publicly available here.
 - `figures/Fig01..Fig14_*.png`: All **14** publication-grade 300-DPI figures (white-background ParaView/OpenFOAM CFD renders + analytical Poiseuille validation + 4-shape comparison + optimal 7-baffle streamlines/particles/Q-criterion + conformalized UQ + Robust NSGA-II + LOGO/OOD/learning curves).
 - `results/`: Complete machine-readable experimental outputs (`experiment_results.json`, `group1_upgrades.json`, `train131_gpr_oof.csv`, `val50_gpr_predictions.csv`, `robust_pareto_fronts.csv`, `uncertainty_map_grid.csv`).
 - `code/`: Fully reproducible Python scripts (`run_paper_experiments.py`, `run_group1_upgrades.py`, `generate_paper_figures.py`, `upgrade_cfd_figures.py`, `upgrade_fig09.py`, `build_manuscript.py`).
