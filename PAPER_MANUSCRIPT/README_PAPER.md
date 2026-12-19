@@ -2,7 +2,7 @@
 
 **Title**: *Application of CFD Simulation and Physics-Informed Uncertainty-Aware Machine Learning for Evaluation and Robust Multi-Objective Design of Passive Microfluidic Micromixers*
 
-**Authors**: Quoc-Viet Nguyen*, Hoang-Nam Nguyen, PhD — Faculty of Electrical and Electronics Engineering (Mechatronics Engineering), Ton Duc Thang University, Ho Chi Minh City, Vietnam.
+**Authors**: Quoc-Viet Nguyen* ([ORCID: 0009-0009-4521-2705](https://orcid.org/0009-0009-4521-2705)), Hoang-Nam Nguyen, PhD — Faculty of Electrical and Electronics Engineering (Mechatronics Engineering), Ton Duc Thang University, Ho Chi Minh City, Vietnam.
 
 ## Contents
 - `manuscript/paper_manuscript.docx`: Complete formatted Word manuscript (13 sections + Highlights/CRediT/Competing Interest/Data Availability/Acknowledgments, Eqs. 1–8, Tables 1–6, all **14** embedded 300-DPI figures, **26** publisher-verified references).

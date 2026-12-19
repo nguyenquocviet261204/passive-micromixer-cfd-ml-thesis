@@ -674,7 +674,7 @@ tex_out = [
 \author{Quoc-Viet Nguyen\textsuperscript{1,*}, Hoang-Nam Nguyen\textsuperscript{1} \\
 \small \textsuperscript{1}Faculty of Electrical and Electronics Engineering (Mechatronics Engineering), \\
 \small Ton Duc Thang University, Ho Chi Minh City, Vietnam \\
-\small \textsuperscript{*}Corresponding author: \texttt{quocviettqt@gmail.com}}
+\small \textsuperscript{*}Corresponding author: \texttt{quocviettqt@gmail.com} \;|\; ORCID: \url{https://orcid.org/0009-0009-4521-2705}}
 \date{\today}
 
 \begin{document}
@@ -756,7 +756,7 @@ p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r_a = p_auth.add_run(AUTHORS_WORD + "\n")
 r_a.bold = True
 r_a.font.size = Pt(11)
-r_aff = p_auth.add_run(AFFILIATION_WORD + "\n*Corresponding author email: quocviettqt@gmail.com")
+r_aff = p_auth.add_run(AFFILIATION_WORD + "\n*Corresponding author email: quocviettqt@gmail.com  |  ORCID: https://orcid.org/0009-0009-4521-2705")
 r_aff.italic = True
 r_aff.font.size = Pt(9.8)
 
