@@ -149,8 +149,10 @@ def main():
             print("Cancelled.")
             return
 
-    print(f"\n=== [2/3] Creating Resource Group {RG} & deploying {M} VMs ===", flush=True)
-    subprocess.check_call(["az", "group", "create", "-n", RG, "-l", active_regions[0], "-o", "none"])
+    print(f"\n=== [2/3] Ensuring Resource Group {RG} & deploying {M} VMs ===", flush=True)
+    exists = subprocess.check_output(["az", "group", "exists", "-n", RG, "-o", "tsv"]).decode().strip().lower()
+    if exists != "true":
+        subprocess.check_call(["az", "group", "create", "-n", RG, "-l", "eastasia", "-o", "none"])
 
     deployed = []
     for i, r in enumerate(active_regions, 1):
