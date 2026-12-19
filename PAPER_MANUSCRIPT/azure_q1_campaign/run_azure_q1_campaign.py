@@ -146,11 +146,12 @@ def extract_metrics_and_qa(scalar_dir: Path, final_step: int, rho: float):
     tracer_out = float(np.sum(qo * co))
     cons_rel = float(abs(tracer_out - tracer_in) / max(tracer_in, 1e-30))
 
-    # Stationarity over last 5 consecutive reconstructed steps
+    # Stationarity over last 5 consecutive reconstructed steps (both Linf and domain RMS L2)
     c_snaps = []
     for st in range(final_step - 4, final_step + 1):
         c_snaps.append(_field_values((scalar_dir / str(st) / "C").read_text(), n_cells))
     stat_linf = float(max(np.max(np.abs(b - a)) for a, b in zip(c_snaps, c_snaps[1:])))
+    stat_l2 = float(max(np.sqrt(np.mean((b - a) ** 2)) for a, b in zip(c_snaps, c_snaps[1:])))
 
     c_min, c_max = float(c_int.min()), float(c_int.max())
     return {
@@ -160,6 +161,7 @@ def extract_metrics_and_qa(scalar_dir: Path, final_step: int, rho: float):
         "outlet_mean_C": c_bar,
         "conservation_rel": cons_rel,
         "stationarity_max_Linf": stat_linf,
+        "stationarity_L2": stat_l2,
         "Cmin": c_min,
         "Cmax": c_max,
         "conservation_ok": cons_rel <= 1e-4,
@@ -236,10 +238,12 @@ def run_single_case(row: dict, ncores: int, keep_fields: str):
     for fld in ("U", "p", "phi"):
         shutil.copy2(flow_dir / ft / fld, scalar_dir / "0" / fld)
 
-    max_iters = int(row["max_scalar_iters"])
-    chunk = 1000
+    max_iters = min(int(row["max_scalar_iters"]), 2500)
     cur_end = 0
     metrics = None
+    prev_mi = None
+    delta_mi_500 = float("nan")
+    mi_converged_ok = False
 
     run_foam(scalar_dir, "decomposePar", run_dir / "decompose_scalar.log", 1200)
 
@@ -253,18 +257,27 @@ def run_single_case(row: dict, ncores: int, keep_fields: str):
             run_dir / f"scalar_{next_end}.log",
             21600,
         )
-        # Reconstruct last 5 consecutive steps to measure exact Linf stationarity
+        # Reconstruct last 5 consecutive steps to measure exact Linf & L2 stationarity
         for st in range(next_end - 4, next_end + 1):
             run_foam(scalar_dir, f"reconstructPar -time {st} -fields '(C)'", run_dir / f"rec_{st}.log", 1800)
 
         metrics = extract_metrics_and_qa(scalar_dir, next_end, rho=float(row["rho_kg_m3"]))
+        if prev_mi is not None:
+            delta_mi_500 = abs(metrics["MI_percent"] - prev_mi)
+            mi_converged_ok = bool(
+                delta_mi_500 <= 0.01
+                and metrics["conservation_rel"] <= 1e-5
+                and metrics["stationarity_L2"] <= 2e-3
+            )
+        prev_mi = metrics["MI_percent"]
         cur_end = next_end
+        dmi_str = f"{delta_mi_500:.4f}%" if math.isfinite(delta_mi_500) else "n/a"
         print(
-            f"    -> iter={cur_end:4d} | MI={metrics['MI_percent']:.3f}% | dP={metrics['DeltaP_Pa']:.3f} Pa | "
-            f"Linf={metrics['stationarity_max_Linf']:.2e} | cons={metrics['conservation_rel']:.2e}",
+            f"    -> iter={cur_end:4d} | MI={metrics['MI_percent']:.3f}% (dMI={dmi_str}) | dP={metrics['DeltaP_Pa']:.3f} Pa | "
+            f"Linf={metrics['stationarity_max_Linf']:.2e} | L2={metrics['stationarity_L2']:.2e} | cons={metrics['conservation_rel']:.2e}",
             flush=True,
         )
-        if metrics["stationarity_ok"]:
+        if metrics["stationarity_ok"] or mi_converged_ok:
             break
         # Remove old reconstructed scalar step dirs before next chunk to keep disk clean
         for st in range(cur_end - 4, cur_end + 1):
@@ -282,10 +295,13 @@ def run_single_case(row: dict, ncores: int, keep_fields: str):
         "outlet_mean_C": round(metrics["outlet_mean_C"], 6),
         "conservation_rel": metrics["conservation_rel"],
         "stationarity_max_Linf": metrics["stationarity_max_Linf"],
+        "stationarity_L2": metrics["stationarity_L2"],
+        "delta_MI_500": round(delta_mi_500, 6) if math.isfinite(delta_mi_500) else "",
         "Cmin": metrics["Cmin"],
         "Cmax": metrics["Cmax"],
         "conservation_ok": metrics["conservation_ok"],
         "stationarity_ok": metrics["stationarity_ok"],
+        "mi_converged_ok": bool(metrics["stationarity_ok"] or mi_converged_ok),
         "bounds_ok": metrics["bounds_ok"],
         "elapsed_sec": round(elapsed, 1),
     }
@@ -377,8 +393,10 @@ def main():
         print(f"\n=== [{idx}/{len(todo)}] {row['case_id']} ({row['batch']}) ===", flush=True)
         try:
             rec = run_single_case(row, ncores=ncores, keep_fields=args.keep_fields)
-            write_hdr = not results_csv.exists()
-            pd.DataFrame([rec]).to_csv(results_csv, mode="a", header=write_hdr, index=False)
+            if results_csv.exists():
+                pd.concat([pd.read_csv(results_csv), pd.DataFrame([rec])], ignore_index=True).to_csv(results_csv, index=False)
+            else:
+                pd.DataFrame([rec]).to_csv(results_csv, index=False)
             print(f"  DONE {row['case_id']} in {rec['elapsed_sec']}s | QA_stat={rec['stationarity_ok']}", flush=True)
         except Exception as e:
             print(f"  ERROR {row['case_id']}: {e}", flush=True)
