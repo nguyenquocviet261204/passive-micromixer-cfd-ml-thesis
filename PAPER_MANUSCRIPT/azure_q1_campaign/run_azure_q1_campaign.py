@@ -303,9 +303,38 @@ def run_single_case(row: dict, ncores: int, keep_fields: str):
     return rec
 
 
+def assign_balanced_shard(df: pd.DataFrame, shard_spec: str):
+    """Greedy LPT bin-packing by estimated mesh*iter workload across M parallel VMs.
+    Always pins ULTRAFINE to shard 1 (so VM 1 can be provisioned with >=16-32 GiB RAM)."""
+    m_re = re.fullmatch(r"(\d+)/(\d+)", shard_spec.strip())
+    if not m_re:
+        raise ValueError(f"Invalid --shard '{shard_spec}'; expected K/M like 1/4")
+    k, m = int(m_re[1]), int(m_re[2])
+    if not (1 <= k <= m):
+        raise ValueError(f"Shard index {k} out of range 1..{m}")
+    mesh_weight = {"COARSE": 0.5, "MEDIUM": 1.0, "FINE": 2.3, "ULTRAFINE": 5.5}
+    work = df.copy().reset_index(drop=True)
+    work["_w"] = work["mesh_level"].map(mesh_weight).fillna(1.0) * (work["max_scalar_iters"] / 4000.0)
+    work["_ultra"] = (work["mesh_level"] == "ULTRAFINE").astype(int)
+    # Sort descending by (is_ultrafine, weight) for balanced LPT packing
+    order = work.sort_values(["_ultra", "_w"], ascending=[False, False]).index.tolist()
+    loads = [0.0] * m
+    bins = [[] for _ in range(m)]
+    for idx in order:
+        if work.loc[idx, "_ultra"] == 1:
+            tgt = 0  # always shard 1
+        else:
+            tgt = int(np.argmin(loads))
+        bins[tgt].append(idx)
+        loads[tgt] += float(work.loc[idx, "_w"])
+    chosen = sorted(bins[k - 1])
+    return df.iloc[chosen].copy().reset_index(drop=True), loads
+
+
 def main():
     ap = argparse.ArgumentParser(description="Run 72-case Q1 OpenFOAM v14 Campaign on Azure")
     ap.add_argument("--batch", default="ALL", choices=["ALL", "GCI_NUMDIFF", "VAL32_CONVERGE", "HF_FINE_18", "OOD_MULTI_RE_D"])
+    ap.add_argument("--shard", default="", help="Optional parallel VM shard K/M (e.g. 1/4, 2/4, 3/4, 4/4) using balanced LPT packing")
     ap.add_argument("--np", default="AUTO", help="MPI ranks (default AUTO = min(nproc, 32))")
     ap.add_argument("--keep-fields", default="none", choices=["none", "final"], help="Keep final reconstructed fields or delete after extraction")
     ap.add_argument("--dry-run", action="store_true", help="Verify manifest & mesh cell counts without running OpenFOAM")
@@ -315,6 +344,13 @@ def main():
     if args.batch != "ALL":
         df = df[df["batch"] == args.batch].copy().reset_index(drop=True)
 
+    results_csv = RESULTS_CSV
+    if args.shard:
+        df, loads = assign_balanced_shard(df, args.shard)
+        k_s, m_s = args.shard.split("/")
+        results_csv = HERE / f"Q1_CAMPAIGN_RESULTS_shard{k_s}of{m_s}.csv"
+        print(f"Shard {args.shard}: assigned {len(df)} cases | balanced relative loads={[round(x, 1) for x in loads]}", flush=True)
+
     if args.dry_run:
         from q1_mesh_builder import build_block_mesh
         print(f"DRY-RUN: Verifying {len(df)} cases from {MANIFEST.name}...")
@@ -323,29 +359,30 @@ def main():
             _, m = build_block_mesh(r["shape"], int(r["N_baffles"]), float(r["h_mm"]),
                                     float(r["t_mm"]), float(r["S_mm"]), float(r["Re"]), r["mesh_level"])
             tot_cells += m["cells"]
-        print(f"DRY-RUN PASSED: {len(df)}/{len(df)} blockMeshDicts valid! Sum cells={tot_cells:,} (avg {tot_cells//len(df):,}/case)")
+        print(f"DRY-RUN PASSED: {len(df)}/{len(df)} blockMeshDicts valid! Sum cells={tot_cells:,} (avg {tot_cells//max(len(df),1):,}/case)")
         return
 
     ncores = min(os.cpu_count() or 8, 32) if args.np == "AUTO" else int(args.np)
     WORK_ROOT.mkdir(exist_ok=True)
 
     done_ids = set()
-    if RESULTS_CSV.exists():
-        done_ids = set(pd.read_csv(RESULTS_CSV)["case_id"].astype(str).tolist())
-        print(f"Resume mode: {len(done_ids)} cases already completed in {RESULTS_CSV.name}", flush=True)
+    if results_csv.exists():
+        done_ids = set(pd.read_csv(results_csv)["case_id"].astype(str).tolist())
+        print(f"Resume mode: {len(done_ids)} cases already completed in {results_csv.name}", flush=True)
 
     todo = [r.to_dict() for _, r in df.iterrows() if r["case_id"] not in done_ids]
-    print(f"Starting batch={args.batch} | remaining={len(todo)}/{len(df)} cases | MPI ranks={ncores}", flush=True)
+    print(f"Starting batch={args.batch} shard={args.shard or '1/1'} | remaining={len(todo)}/{len(df)} cases | MPI ranks={ncores}", flush=True)
 
     for idx, row in enumerate(todo, 1):
         print(f"\n=== [{idx}/{len(todo)}] {row['case_id']} ({row['batch']}) ===", flush=True)
         try:
             rec = run_single_case(row, ncores=ncores, keep_fields=args.keep_fields)
-            write_hdr = not RESULTS_CSV.exists()
-            pd.DataFrame([rec]).to_csv(RESULTS_CSV, mode="a", header=write_hdr, index=False)
+            write_hdr = not results_csv.exists()
+            pd.DataFrame([rec]).to_csv(results_csv, mode="a", header=write_hdr, index=False)
             print(f"  DONE {row['case_id']} in {rec['elapsed_sec']}s | QA_stat={rec['stationarity_ok']}", flush=True)
         except Exception as e:
             print(f"  ERROR {row['case_id']}: {e}", flush=True)
+            LOGS_DIR.mkdir(exist_ok=True)
             (LOGS_DIR / f"{row['case_id']}_ERROR.txt").write_text(str(e), encoding="utf-8")
 
     print("\n=== CAMPAIGN BATCH COMPLETE ===", flush=True)
