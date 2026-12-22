@@ -354,6 +354,9 @@ def main():
     ap.add_argument("--np", default="AUTO", help="MPI ranks (default AUTO = min(nproc, 32))")
     ap.add_argument("--keep-fields", default="none", choices=["none", "final"], help="Keep final reconstructed fields or delete after extraction")
     ap.add_argument("--dry-run", action="store_true", help="Verify manifest & mesh cell counts without running OpenFOAM")
+    ap.add_argument("--skip-ids", default="", help="Comma-separated case_ids to skip (handed to another VM)")
+    ap.add_argument("--only-ids", default="", help="Comma-separated case_ids to run (work stealing; ignores --shard)")
+    ap.add_argument("--tag", default="", help="Result CSV tag for --only-ids runs")
     args = ap.parse_args()
 
     df = pd.read_csv(MANIFEST)
@@ -361,7 +364,11 @@ def main():
         df = df[df["batch"] == args.batch].copy().reset_index(drop=True)
 
     results_csv = RESULTS_CSV
-    if args.shard:
+    if args.only_ids:
+        ids = [s.strip() for s in args.only_ids.split(",") if s.strip()]
+        df = df.set_index("case_id").loc[ids].reset_index()  # keep given order
+        results_csv = HERE / f"Q1_CAMPAIGN_RESULTS_{args.tag or 'steal'}.csv"
+    elif args.shard:
         df, loads = assign_balanced_shard(df, args.shard)
         k_s, m_s = args.shard.split("/")
         results_csv = HERE / f"Q1_CAMPAIGN_RESULTS_shard{k_s}of{m_s}.csv"
@@ -386,6 +393,7 @@ def main():
         done_ids = set(pd.read_csv(results_csv)["case_id"].astype(str).tolist())
         print(f"Resume mode: {len(done_ids)} cases already completed in {results_csv.name}", flush=True)
 
+    done_ids |= {s.strip() for s in args.skip_ids.split(",") if s.strip()}
     todo = [r.to_dict() for _, r in df.iterrows() if r["case_id"] not in done_ids]
     print(f"Starting batch={args.batch} shard={args.shard or '1/1'} | remaining={len(todo)}/{len(df)} cases | MPI ranks={ncores}", flush=True)
 
