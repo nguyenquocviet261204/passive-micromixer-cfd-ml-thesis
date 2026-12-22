@@ -2,7 +2,7 @@
 
 **Manuscript Title**: *Physics-Informed Multi-Fidelity Surrogate Modeling, Conformal Uncertainty Quantification, and Robust Multi-Objective Design of Passive Microfluidic Micromixers*
 
-**Authors**: Quoc-Viet Nguyen* ([ORCID: 0009-0009-4521-2705](https://orcid.org/0009-0009-4521-2705)), Hoang-Nam Nguyen — Faculty of Electrical and Electronics Engineering, Ton Duc Thang University, Ho Chi Minh City, Vietnam.
+**Authors**: Quoc-Viet Nguyen* ([ORCID: 0009-0009-4521-2705](https://orcid.org/0009-0009-4521-2705)), Hoang-Nam Nguyen, PhD — Faculty of Electrical and Electronics Engineering, Ton Duc Thang University, Ho Chi Minh City, Vietnam.
 
 > **Manuscript Availability Notice:** Full manuscript text files (`paper_manuscript.docx`, `.tex`, `.pdf`, and prose-generation scripts) are intentionally withheld from this public repository prior to journal submission and peer review. All reproducible OpenFOAM v14 campaign scripts, curated CFD datasets (**250 verified simulations**), Python ML/UQ/Co-Kriging/OOD analysis scripts, verified BibTeX references, and 300-DPI figures remain openly accessible here.
 
